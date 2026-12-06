@@ -507,6 +507,8 @@ export default function HomeClient() {
               <video
                 className="h-full w-full object-cover"
                 src="/showcase.mp4"
+                poster="/showcase-poster.jpg"
+                preload="metadata"
                 muted
                 loop
                 autoPlay

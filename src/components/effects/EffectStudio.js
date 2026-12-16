@@ -6,9 +6,9 @@ import { Frame } from "@/components/ui";
 import { useCopy } from "@/i18n";
 
 // "Show" is appended so the six effects keep their indexes.
-export const EFFECT_IDS = ["Colouring", "Waving", "Symbol", "Grouping", "Fading", "Twinkle", "Interactive", "Show"];
+export const EFFECT_IDS = ["Colouring", "Grouping", "Fading", "Twinkle", "Waving", "Symbol", "Interactive", "Show"];
 export const SHOW_INDEX = EFFECT_IDS.indexOf("Show");
-export const UPCOMING = new Set(["Interactive"]);
+export const UPCOMING = new Set(["Waving", "Symbol", "Interactive"]);
 
 const SWATCHES = ["#46C7DE", "#776AFF", "#A500FF", "#CE56CF", "#FF6033", "#21D285", "#FFFFFF", "rainbow"];
 
@@ -124,7 +124,7 @@ export default function EffectStudio({ active, compact = false, aspect = "aspect
             </div>
           )}
           <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
-            <span>{isShow ? t.showHint : UPCOMING.has(effect) ? t.hintInteractive : t.hint}</span>
+            <span>{isShow ? t.showHint : effect === "Interactive" ? t.hintInteractive : t.hint}</span>
             <span className="hidden sm:inline">
               {stats.nodes.toLocaleString()} {t.nodes} · {t.simulated}
             </span>

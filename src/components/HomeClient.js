@@ -287,6 +287,8 @@ export default function HomeClient() {
 
       <SystemLayers />
 
+      <EffectViewer />
+
       {/* --- PRODUCTS ----------------------------------------------------- */}
       <motion.section
         id="products"
@@ -345,8 +347,6 @@ export default function HomeClient() {
       </motion.section>
 
       <UseCases />
-
-      <EffectViewer />
 
       {/* --- PROJECTS ----------------------------------------------------- */}
       <motion.section

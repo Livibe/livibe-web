@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  animate,
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -41,6 +43,12 @@ const ramp = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 
 // Scroll progress where each step starts.
 const STEP_AT = [0, 0.22, 0.44];
+
+// Fast-scroll hold: if the visitor passes the split-open stretch
+// (progress 0.6 to 0.92) in less than MIN_SEEN ms, the page goes back to
+// HOLD_AT, pauses, and the wristband opens by itself.
+const MIN_SEEN = 900;
+const HOLD_AT = 0.62;
 
 const COPY = {
   en: {
@@ -198,7 +206,103 @@ export default function SystemLayers() {
   const explodeOpacity = useTransform(scrollYProgress, (v) =>
     ramp(v, 0.52, 0.62),
   );
-  const explode = useTransform(scrollYProgress, (v) => ramp(v, 0.62, 0.9));
+  // Split-open amount: driven by scroll, or played by itself (`auto`) when
+  // the visitor scrolls in too fast to see it.
+  const auto = useMotionValue(0);
+  const explode = useTransform([scrollYProgress, auto], ([v, a]) =>
+    Math.max(ramp(v, 0.62, 0.9), a),
+  );
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stop = (e) => e.preventDefault();
+    const stopKeys = (e) => {
+      if (
+        [
+          " ",
+          "PageDown",
+          "PageUp",
+          "ArrowDown",
+          "ArrowUp",
+          "Home",
+          "End",
+        ].includes(e.key)
+      )
+        e.preventDefault();
+    };
+    let lastY = window.scrollY;
+    let enteredAt = null;
+    let shown = false;
+    let locked = false;
+    let holdY = 0;
+    let timer = 0;
+    let anim = null;
+
+    const unlock = () => {
+      locked = false;
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("keydown", stopKeys);
+    };
+
+    const onScroll = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      if (locked) {
+        // momentum that slips through (e.g. iOS) stays at the hold point
+        if (Math.abs(window.scrollY - holdY) > 2)
+          window.scrollTo({ top: holdY, behavior: "instant" });
+        return;
+      }
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      const top = el.getBoundingClientRect().top + y;
+      const run = el.offsetHeight - window.innerHeight;
+      if (run <= 0) return;
+      const v = (y - top) / run;
+      if (v < 0.5) {
+        // back on the stack: let it play again on the next pass down
+        shown = false;
+        enteredAt = null;
+        anim?.stop();
+        auto.set(0);
+        return;
+      }
+      if (shown || dy <= 0) return;
+      const now = performance.now();
+      if (v >= 0.6 && enteredAt === null) enteredAt = now;
+      if (v < 0.92) return;
+      // reached the end of the stretch: did they have time to see it open?
+      const seen = enteredAt !== null && now - enteredAt >= MIN_SEEN;
+      shown = true;
+      // big jumps (anchor links, End key) and slow scrolling are left alone
+      if (seen || dy > window.innerHeight * 1.5 || v > 1.6) return;
+
+      // Too fast: go back into the pinned stretch, hold, and play it.
+      locked = true;
+      window.scrollTo({ top: top + run * HOLD_AT, behavior: "instant" });
+      lastY = window.scrollY;
+      // Scrolling is blocked with events, not overflow: changing overflow
+      // would un-pin the sticky view (the body has overflow-x: hidden).
+      holdY = window.scrollY;
+      window.addEventListener("wheel", stop, { passive: false });
+      window.addEventListener("touchmove", stop, { passive: false });
+      window.addEventListener("keydown", stopKeys);
+      anim?.stop();
+      auto.set(0);
+      anim = animate(auto, 1, { duration: 1.6, ease: [0.4, 0, 0.2, 1] });
+      timer = window.setTimeout(unlock, 1900);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+      anim?.stop();
+      unlock();
+    };
+  }, [auto]);
   const fill = useTransform(scrollYProgress, (v) => `${(v * 100).toFixed(2)}%`);
 
   const { scrollYProgress: enter } = useScroll({

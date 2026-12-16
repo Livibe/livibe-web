@@ -8,11 +8,11 @@ import { useCopy } from "@/i18n";
 
 const EFFECTS = [
   { title: "Colouring", text: "16 million colors that beat to the rhythm or unify the whole crowd as one." },
-  { title: "Waving", text: "Waves that roll across the audience with controllable direction, speed and color." },
-  { title: "Symbol", text: "Logos, letters and artist monograms drawn across the crowd." },
   { title: "Grouping", text: "Split the venue into zones for team battles and section-based looks." },
   { title: "Fading", text: "Slow, soft transitions for ballads and intimate moments." },
   { title: "Twinkle", text: "Random sparkle: wristbands switch on and off at random, with a set share of the crowd lit at once." },
+  { title: "Waving", text: "Waves that roll across the audience with controllable direction, speed and color.", upcoming: true },
+  { title: "Symbol", text: "Logos, letters and artist monograms drawn across the crowd.", upcoming: true },
   { title: "Interactive", text: "Movement and sound from the audience trigger the lighting.", upcoming: true },
 ];
 
@@ -37,11 +37,11 @@ const COPY = {
       "ฉากคอนเสิร์ตเดียวที่รวมทุกเอฟเฟกต์ เรียงคิวตามโครงสร้างของเพลง ตั้งแต่อินโทร ท่อนร้อง ช่วงเร่งอารมณ์ ช่วงดรอป ท่อนฮุก ท่อนสะพาน ช่วงแสดงโลโก้ เพลงช้า และฟินาเล่",
     texts: [
       "แสดงผลได้ 16 ล้านสี ทั้งแบบเปลี่ยนตามจังหวะเพลง และแบบสีเดียวพร้อมกันทั้งงาน",
-      "คลื่นแสงที่เคลื่อนผ่านผู้ชม โดยกำหนดทิศทาง ความเร็ว และสีได้ตามต้องการ",
-      "แสดงโลโก้ ตัวอักษร หรือสัญลักษณ์ของศิลปินบนพื้นที่ผู้ชมทั้งหมด",
       "แบ่งผู้ชมออกเป็นโซน เพื่อสร้างกิจกรรมแข่งขันระหว่างทีม หรือกำหนดแสงแยกตามโซนที่นั่ง",
       "การเปลี่ยนแสงอย่างนุ่มนวล เหมาะสำหรับเพลงช้าและช่วงเวลาที่ต้องการถ่ายทอดอารมณ์",
       "แสงกะพริบแบบสุ่ม ริสแบนด์เปิดหรือปิดแบบสุ่ม โดยกำหนดสัดส่วนของผู้ชมที่ติดไฟพร้อมกันได้",
+      "คลื่นแสงที่เคลื่อนผ่านผู้ชม โดยกำหนดทิศทาง ความเร็ว และสีได้ตามต้องการ",
+      "แสดงโลโก้ ตัวอักษร หรือสัญลักษณ์ของศิลปินบนพื้นที่ผู้ชมทั้งหมด",
       "การเคลื่อนไหวและเสียงของผู้ชมเป็นตัวกำหนดการเปลี่ยนแปลงของแสง",
     ],
   },

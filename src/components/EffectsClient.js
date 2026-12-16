@@ -15,18 +15,6 @@ const EFFECTS = [
       "Our IR-controlled products can display our entire range of 16 million colors, our pixels can beat to the rhythm of a pop song, pulse like a heartbeat or light up your whole audience as one to unify the crowd.",
   },
   {
-    title: "Waving",
-    color: "#776AFF",
-    description:
-      "Create stunning wave effects across the audience. Control direction, speed, and color to make the crowd move as one fluid ocean of light.",
-  },
-  {
-    title: "Symbol",
-    color: "#FF6033",
-    description:
-      "Display logos, letters, or custom symbols across the crowd. Perfect for brand activation or artist monograms.",
-  },
-  {
     title: "Grouping",
     color: "#21D285",
     description:
@@ -43,6 +31,20 @@ const EFFECTS = [
     color: "#FFFFFF",
     description:
       "Random sparkle: each wristband switches on and off at random, with a set probability of how much of the crowd is lit at any moment.",
+  },
+  {
+    title: "Waving",
+    upcoming: true,
+    color: "#776AFF",
+    description:
+      "Create stunning wave effects across the audience. Control direction, speed, and color to make the crowd move as one fluid ocean of light.",
+  },
+  {
+    title: "Symbol",
+    upcoming: true,
+    color: "#FF6033",
+    description:
+      "Display logos, letters, or custom symbols across the crowd. Perfect for brand activation or artist monograms.",
   },
   {
     title: "Interactive",
@@ -72,14 +74,14 @@ const COPY = {
     title: "กำหนดแสงได้ทุกช่วงเวลา",
     muted: "และควบคุมได้แบบสด",
     text: "แพตเทิร์นแสง คลื่นแสง และการเปลี่ยนแสงที่ออกแบบมาเพื่อการแสดงสด โดยสร้างผ่าน Livibe Console และส่งไปยังริสแบนด์ทุกชิ้นภายในสถานที่จัดงาน",
-    names: ["การเปลี่ยนสี", "คลื่นแสง", "สัญลักษณ์", "การแบ่งกลุ่ม", "การเฟดแสง", "สุ่มกะพริบ", "การโต้ตอบ"],
+    names: ["การเปลี่ยนสี", "การแบ่งกลุ่ม", "การเฟดแสง", "สุ่มกะพริบ", "คลื่นแสง", "สัญลักษณ์", "การโต้ตอบ"],
     texts: [
       "แสดงผลได้ครบ 16 ล้านสี โดยแสงสามารถเปลี่ยนตามจังหวะเพลง กะพริบเป็นจังหวะคล้ายการเต้นของหัวใจ หรือแสดงสีเดียวพร้อมกันทั้งงานเพื่อสร้างความเป็นหนึ่งเดียวของผู้ชม",
-      "สร้างคลื่นแสงที่เคลื่อนผ่านพื้นที่ผู้ชม โดยกำหนดทิศทาง ความเร็ว และสีได้ ทำให้ผู้ชมทั้งงานเคลื่อนไหวไปพร้อมกันเหมือนผืนแสงเดียว",
-      "แสดงโลโก้ ตัวอักษร หรือสัญลักษณ์ที่กำหนดเองบนพื้นที่ผู้ชม เหมาะสำหรับกิจกรรมทางการตลาดของแบรนด์หรือสัญลักษณ์ประจำตัวศิลปิน",
       "แบ่งผู้ชมออกเป็นกลุ่ม เพื่อสร้างกิจกรรมแข่งขันระหว่างทีม กำหนดแสงแยกตามโซนที่นั่ง หรือสร้างเอฟเฟกต์หลายโซนที่ซับซ้อน",
       "การเปลี่ยนแสงและการเฟดอย่างนุ่มนวล ช่วยเพิ่มมิติทางอารมณ์ให้กับเพลงช้าและช่วงเวลาที่ต้องการความละเอียดอ่อน",
       "แสงกะพริบแบบสุ่ม ริสแบนด์แต่ละชิ้นจะเปิดหรือปิดแบบสุ่ม โดยกำหนดสัดส่วนของผู้ชมที่ติดไฟในแต่ละช่วงเวลาได้",
+      "สร้างคลื่นแสงที่เคลื่อนผ่านพื้นที่ผู้ชม โดยกำหนดทิศทาง ความเร็ว และสีได้ ทำให้ผู้ชมทั้งงานเคลื่อนไหวไปพร้อมกันเหมือนผืนแสงเดียว",
+      "แสดงโลโก้ ตัวอักษร หรือสัญลักษณ์ที่กำหนดเองบนพื้นที่ผู้ชม เหมาะสำหรับกิจกรรมทางการตลาดของแบรนด์หรือสัญลักษณ์ประจำตัวศิลปิน",
       "สร้างการมีส่วนร่วมของผู้ชมผ่านโหมดโต้ตอบ ที่การเคลื่อนไหวหรือเสียงของผู้ชมเป็นตัวกำหนดการเปลี่ยนแปลงของแสง",
     ],
     video: "เอฟเฟกต์ในการแสดงจริง",

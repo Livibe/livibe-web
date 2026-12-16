@@ -1,774 +1,478 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import {
+  Eyebrow,
+  Frame,
+  Mono,
+  PageHero,
+  Section,
+  SectionHeader,
+  SpecList,
+  reveal,
+} from "@/components/ui";
+import { useCopy, useHref } from "@/i18n";
+
+const DEVICES = [
+  {
+    title: "Wristband · 2 LEDs",
+    tag: "Wearable",
+    description:
+      "Ignite the crowd and drive engagement. Synchronized light effects that turn audiences into part of the show.",
+    image: "/products/Wristband LED 2 LED.png",
+    color: "#46C7DE",
+    specs: [["LEDs", "2"], ["Form", "Wristband"], ["Control", "Infrared"]],
+  },
+  {
+    title: "Wristband · 8 LEDs",
+    tag: "Wearable",
+    description:
+      "Ultra-bright performance with 8 LEDs for powerful impact and engagement. The premium experience with maximum brightness to light up the crowd.",
+    image: "/products/Wristband LED 8 LED.png",
+    color: "#A500FF",
+    specs: [["LEDs", "8"], ["Form", "Wristband"], ["Control", "Infrared"]],
+  },
+  {
+    title: "LED Stick",
+    tag: "Handheld",
+    description:
+      "Unleash the energy with handheld LED power. Turn every audience member into a performer with high-visibility visuals ideal for concerts and interactive choreographies.",
+    image: "/products/LED Stick.png",
+    color: "#FF6033",
+    specs: [["Form", "Handheld"], ["Use", "Choreography"], ["Control", "Infrared"]],
+  },
+  {
+    title: "LED Venue",
+    tag: "Installation",
+    description:
+      "Venue-wide lighting, haptic, and interactive systems for fully immersive experiences. Synchronize house lights with audience wearables for total immersion.",
+    image: "/products/Venue.png",
+    color: "#21D285",
+    specs: [["Scope", "Venue-wide"], ["Adds", "Haptic"], ["Sync", "House lights"]],
+  },
+];
+
+const SIGNAL = [
+  {
+    tag: "Signal transmission",
+    title: "Livibe Moving Head",
+    text: "Our professional infrared moving head provides precise control and specific location targeting, enabling dynamic effects like waving and symbolic patterns.",
+    features: [
+      "Infrared Technology",
+      "Waving & Symbolic Effects",
+      "Specific Location Control",
+      "DMX Compatible",
+    ],
+    image: "/products/Movinghead.png",
+    color: "#776AFF",
+  },
+  {
+    tag: "Wide coverage",
+    title: "Livibe Washer",
+    text: "High-intensity infrared washer designed for wide area coverage broadcast, ensuring seamless signal distribution across the entire venue.",
+    features: [
+      "Infrared Technology",
+      "Wide Area Broadcast",
+      "High Intensity Coverage",
+      "DMX Compatible",
+    ],
+    image: "/products/Broadcaster.png",
+    color: "#46C7DE",
+  },
+  {
+    tag: "Control system",
+    title: "Livibe Console",
+    text: "Allows lighting designers to simply create and manage effects. Fully compatible with GrandMA for a seamless lighting workflow.",
+    features: ["GrandMA Compatible", "Real-time Control", "Easy Setup", "Effect Simulator"],
+    console: true,
+    color: "#21D285",
+  },
+];
+
+
+// Thai overrides are merged onto DEVICES / SIGNAL by index.
+const COPY = {
+  en: {
+    hero: {
+      title: "Hardware for",
+      muted: "every seat in the house.",
+      text: "Wearables in the crowd, infrared transmitters above it and a console that ties them to the show. One system, built to run live.",
+    },
+    readout: ["Console", "Transmitters", "LED devices"],
+    optional: "Optional · Bluetooth",
+    devicesHead: { title: "Wear the show.", muted: "Every fan becomes a pixel." },
+    signalHead: { title: "Aim every cue.", muted: "Hit every zone." },
+    teaser: {
+      title: "Feel the crowd,",
+      muted: "not just light it.",
+      text: "A sensor wristband that tracks motion and heart rate for real-time fan engagement and concert insights.",
+      cta: "Explore Vibe Detection",
+    },
+    devices: [],
+    signal: [],
+  },
+  th: {
+    hero: {
+      title: "ฮาร์ดแวร์สำหรับ",
+      muted: "ทุกที่นั่งในงาน",
+      text: "ระบบของเราประกอบด้วยอุปกรณ์ที่ผู้ชมสวมใส่ ตัวส่งสัญญาณอินฟราเรดที่ติดตั้งเหนือพื้นที่ผู้ชม และคอนโซลที่เชื่อมทุกส่วนเข้ากับการแสดง ทั้งหมดทำงานร่วมกันเป็นระบบเดียวและพร้อมใช้งานในงานจริง",
+    },
+    readout: ["Console", "ตัวส่งสัญญาณ", "อุปกรณ์ LED"],
+    optional: "อุปกรณ์เสริม · Bluetooth",
+    devicesHead: { title: "แสงบนข้อมือผู้ชม", muted: "ผู้ชมทุกคนคือส่วนหนึ่งของภาพแสง" },
+    signalHead: { title: "ควบคุมได้ทุกคิว", muted: "ครอบคลุมทุกโซน" },
+    teaser: {
+      title: "เข้าใจผู้ชม",
+      muted: "มากกว่าการให้แสง",
+      text: "ริสแบนด์ที่ติดตั้งเซนเซอร์ตรวจจับการเคลื่อนไหวและอัตราการเต้นของหัวใจ เพื่อวัดการมีส่วนร่วมของผู้ชมแบบเรียลไทม์และวิเคราะห์ข้อมูลเชิงลึกของคอนเสิร์ต",
+      cta: "ดูรายละเอียด Vibe Detection",
+    },
+    devices: [
+      {
+        title: "ริสแบนด์ · 2 LED",
+        description: "ช่วยสร้างการมีส่วนร่วมของผู้ชมด้วยเอฟเฟกต์แสงที่ทำงานพร้อมกันทั้งงาน ทำให้ผู้ชมทุกคนเป็นส่วนหนึ่งของการแสดง",
+        specs: [["LED", "2 ดวง"], ["รูปแบบ", "ริสแบนด์"], ["การควบคุม", "อินฟราเรด"]],
+      },
+      {
+        title: "ริสแบนด์ · 8 LED",
+        description: "ให้ความสว่างสูงเป็นพิเศษด้วย LED 8 ดวง เหมาะสำหรับงานที่ต้องการภาพแสงที่โดดเด่นและสร้างการมีส่วนร่วมในระดับสูงสุด",
+        specs: [["LED", "8 ดวง"], ["รูปแบบ", "ริสแบนด์"], ["การควบคุม", "อินฟราเรด"]],
+      },
+      {
+        title: "LED Stick",
+        description: "แท่งไฟ LED แบบถือที่มองเห็นได้ชัดเจน ช่วยให้ผู้ชมมีส่วนร่วมกับการแสดง เหมาะสำหรับคอนเสิร์ตและการแสดงที่มีท่าทางประกอบ",
+        specs: [["รูปแบบ", "แบบถือ"], ["การใช้งาน", "ท่าทางประกอบ"], ["การควบคุม", "อินฟราเรด"]],
+      },
+      {
+        title: "LED Venue",
+        description: "ระบบแสง ระบบสั่น และระบบโต้ตอบสำหรับทั้งสถานที่จัดงาน ที่เชื่อมแสงของสถานที่เข้ากับอุปกรณ์ของผู้ชม เพื่อประสบการณ์แบบ Immersive อย่างสมบูรณ์",
+        specs: [["ขอบเขต", "ทั้งสถานที่"], ["ฟังก์ชันเสริม", "ระบบสั่น"], ["การซิงก์", "แสงของสถานที่"]],
+      },
+    ],
+    signal: [
+      {
+        title: "Livibe Moving Head",
+        text: "IR Moving Head ระดับมืออาชีพ ที่ควบคุมได้อย่างแม่นยำและกำหนดตำแหน่งเป้าหมายได้ รองรับเอฟเฟกต์อย่างคลื่นแสงและการแสดงสัญลักษณ์",
+        features: ["เทคโนโลยีอินฟราเรด", "เอฟเฟกต์คลื่นแสงและสัญลักษณ์", "ควบคุมตามตำแหน่ง", "รองรับ DMX"],
+      },
+      {
+        title: "Livibe Washer",
+        text: "IR Washer ความเข้มสูง ออกแบบมาเพื่อกระจายสัญญาณในพื้นที่กว้าง ทำให้สัญญาณครอบคลุมทั่วทั้งสถานที่จัดงานอย่างต่อเนื่อง",
+        features: ["เทคโนโลยีอินฟราเรด", "กระจายสัญญาณพื้นที่กว้าง", "ความเข้มสูง ครอบคลุมทั่วถึง", "รองรับ DMX"],
+      },
+      {
+        title: "Livibe Console",
+        text: "ช่วยให้นักออกแบบแสงสร้างและจัดการเอฟเฟกต์ได้อย่างสะดวก และรองรับการทำงานร่วมกับ GrandMA อย่างสมบูรณ์ เพื่อให้การทำงานด้านแสงเป็นไปอย่างราบรื่น",
+        features: ["รองรับ GrandMA", "ควบคุมแบบเรียลไทม์", "ติดตั้งได้ง่าย", "จำลองเอฟเฟกต์ก่อนใช้งานจริง"],
+      },
+    ],
+  },
+};
+
+const merge = (base, over) => base.map((item, i) => ({ ...item, ...(over[i] || {}) }));
 
 export default function ProductsClient() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [direction, setDirection] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const [autoScrollInterval, setAutoScrollInterval] = useState(5000); // Default 5s
-
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  const products = [
-    {
-      title: "Wristband\n(2 LEDs)",
-      description:
-        "Ignite the crowd and drive engagement. Synchronized light effects that turn audiences into part of the show.",
-      image: "/products/Wristband LED 2 LED.png",
-      accent: "from-[#46C7DE] to-[#776AFF]",
-      bg: "linear-gradient(135deg, rgba(168, 107, 255, 0.92) 0%, rgba(119, 106, 255, 0.9) 45%, rgba(70, 199, 222, 0.92) 100%)",
-    },
-    {
-      title: "Wristband\n(8 LEDs)",
-      description:
-        "Ultra-bright performance with 8 LEDs for powerful impact and engagement. The premium experience with maximum brightness to light up the crowd.",
-      image: "/products/Wristband LED 8 LED.png",
-      accent: "from-[#A500FF] to-[#CE56CF]",
-      bg: "linear-gradient(135deg, rgba(165, 0, 255, 0.92) 0%, rgba(168, 107, 255, 0.9) 48%, rgba(206, 86, 207, 0.92) 100%)",
-    },
-    {
-      title: "LED Stick",
-      description:
-        "Unleash the energy with handheld LED power. Turn every audience member into a performer with high-visibility visuals ideal for concerts and interactive choreographies.",
-      image: "/products/LED Stick.png",
-      accent: "from-[#FF6033] to-[#CE56CF]",
-      bg: "linear-gradient(135deg, rgba(255, 96, 51, 0.92) 0%, rgba(255, 78, 178, 0.88) 52%, rgba(168, 107, 255, 0.9) 100%)",
-    },
-    {
-      title: "LED Venue",
-      description:
-        "Venue-wide lighting, haptic, and interactive systems for fully immersive experiences. Synchronize house lights with audience wearables for total immersion.",
-      image: "/products/Venue.png", // Placeholder
-      accent: "from-[#21D285] to-[#46C7DE]",
-      bg: "linear-gradient(135deg, rgba(33, 210, 133, 0.9) 0%, rgba(70, 199, 222, 0.9) 58%, rgba(119, 106, 255, 0.88) 100%)",
-    },
-  ];
-
-  // Auto-scroll logic (resets on interaction via activeIndex dependency)
-  useEffect(() => {
-    if (isPaused) return;
-    const interval = setInterval(() => {
-      setDirection(1);
-      setActiveIndex((prev) => (prev + 1) % products.length);
-    }, autoScrollInterval); // Use dynamic interval
-    return () => clearInterval(interval);
-  }, [isPaused, activeIndex, products.length, autoScrollInterval]);
-
-  const slideVariants = {
-    enter: {
-      opacity: 0,
-    },
-    center: {
-      opacity: 1,
-    },
-    exit: {
-      opacity: 0,
-    },
-  };
-
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 40 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
-    },
-  };
-
+  const t = useCopy(COPY);
+  const signal = merge(SIGNAL, t.signal);
   return (
-    <main className="relative w-full overflow-hidden text-white">
-      <AnimatedBackground />
-
-      {/* --- SECTION 1: CAROUSEL (Wristbands & Main Products) --- */}
-      <section
-        id="led-products"
-        className="relative flex min-h-[82vh] w-full flex-col justify-center overflow-hidden pt-10"
+    <main className="w-full text-white">
+      <PageHero
+        eyebrow="Products"
+        title={t.hero.title}
+        muted={t.hero.muted}
+        aside={<SystemReadout names={t.readout} optional={t.optional} />}
       >
-        {/* Main Content Container */}
-        <div className="relative z-10 flex h-full w-full flex-col justify-start px-4 pt-12 sm:px-8">
-          {/* Header Title */}
-          <div className="mb-4 text-center sm:mb-8">
-            <div className="relative mb-2">
-              <div className="font-taviraj text-4xl font-medium text-white sm:text-6xl">
-                Our Products
+        {t.hero.text}
+      </PageHero>
+
+      <DeviceSelector />
+
+      <Section id="signal" className="border-t border-white/10">
+        <SectionHeader
+          eyebrow="Signal & Control"
+          title={t.signalHead.title}
+          muted={t.signalHead.muted}
+        />
+        <div className="space-y-24 lg:space-y-32">
+          {signal.map((item, i) => (
+            <motion.div
+              key={item.title}
+              variants={reveal}
+              className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16"
+            >
+              <div className={`lg:col-span-5 ${i % 2 ? "lg:order-2" : ""}`}>
+                <Mono>
+                  {String(i + 1).padStart(2, "0")} / {item.tag}
+                </Mono>
+                <h3 className="mt-4 text-3xl font-medium tracking-tight sm:text-4xl">
+                  {item.title}
+                </h3>
+                <p className="mt-5 leading-relaxed text-white/60">{item.text}</p>
+                <SpecList items={item.features} color={item.color} className="mt-8" />
               </div>
-              {/* <svg
-                className="pointer-events-none absolute -right-4 top-1/2 hidden h-10 w-28 -translate-y-1/2 sm:block"
-                viewBox="0 0 120 40"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M6 26c12-14 26-14 38 0s26 14 38 0 22-14 34 0"
-                  stroke="url(#stroke)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient id="stroke" x1="0" y1="0" x2="120" y2="0">
-                    <stop stopColor="#FF6033" />
-                    <stop offset="0.5" stopColor="#46C7DE" />
-                    <stop offset="1" stopColor="#A500FF" />
-                  </linearGradient>
-                </defs>
-              </svg> */}
-            </div>
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <p className="max-w-2xl text-center text-lg leading-relaxed text-white">
-                Immerse your audience in an enchanting world, As the music
-                pulses through the air, watch as the crowd becomes a living
-                canvas of soul.
-              </p>
-              <p className="text-lg font-medium italic text-white">
-                &quot;where every moment becomes a masterpiece&quot;
-              </p>
-            </div>
-          </div>
-
-          {/* Carousel Container */}
-          <div
-            className={`relative flex w-full items-center justify-center overflow-visible ${isMobile ? "h-auto" : "h-[40vh]"}`}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            {/* Mobile Vertical Layout */}
-            {isMobile ? (
-              <div className="flex w-full flex-col gap-4 px-4 pb-20 pt-4">
-                {products.map((product, index) => {
-                  const isActive = index === activeIndex;
-                  return (
-                    <motion.div
-                      key={product.title}
-                      layout
-                      onClick={() => {
-                        setActiveIndex(index);
-                        setAutoScrollInterval(10000);
-                      }}
-                      className={`relative w-full shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-black transition-all duration-500 ease-in-out ${
-                        isActive ? "h-[400px]" : "h-[80px]"
-                      }`}
-                    >
-                      <div
-                        className={`absolute inset-0 transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-40"}`}
-                        style={{ background: product.bg }}
+              <div className={`lg:col-span-7 ${i % 2 ? "lg:order-1" : ""}`}>
+                <Frame className="p-2">
+                  <div className="relative aspect-16/10 overflow-hidden bg-black">
+                    {item.console ? (
+                      <ConsoleShowcase />
+                    ) : (
+                      <Image
+                        fill
+                        src={item.image}
+                        alt={item.title}
+                        sizes="(min-width: 1024px) 58vw, 100vw"
+                        className="object-cover"
                       />
-                      <div
-                        className={`absolute inset-0 transition-opacity duration-500 ${isActive ? "opacity-0" : "opacity-60"} bg-black`}
-                      />
-                      <div className="absolute inset-0 bg-black/15" />
-
-                      {isActive ? (
-                        // Mobile Active State
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="relative z-10 flex h-full flex-col p-6"
-                        >
-                          <div className="mb-4 flex-1">
-                            {product.comingSoon && (
-                              <span className="mb-2 inline-block rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/80">
-                                Coming Soon
-                              </span>
-                            )}
-                            <div className="font-taviraj text-3xl font-bold leading-tight text-white">
-                              {product.title}
-                            </div>
-                            <p className="mt-2 text-sm leading-relaxed text-white/80">
-                              {product.description}
-                            </p>
-                          </div>
-                          <div className="relative h-48 w-full">
-                            <div className="pointer-events-none absolute inset-0">
-                              <Image
-                                src="/assets/line2.png"
-                                alt=""
-                                width={180}
-                                height={180}
-                                className="absolute -left-6 bottom-0 h-auto w-20 opacity-95"
-                              />
-                              <Image
-                                src="/assets/line3.png"
-                                alt=""
-                                width={240}
-                                height={240}
-                                className="absolute -right-6 -top-8 h-auto w-24 opacity-95"
-                              />
-                            </div>
-                            <Image
-                              src={product.image}
-                              alt={product.title}
-                              fill
-                              className="relative z-10 object-contain drop-shadow-2xl"
-                            />
-                          </div>
-                        </motion.div>
-                      ) : (
-                        // Mobile Inactive State
-                        <div className="relative z-10 flex h-full items-center justify-between px-6">
-                          <span className="text-sm font-bold uppercase tracking-widest text-white">
-                            {product.title}
-                          </span>
-                          <div className="relative h-12 w-12">
-                            <Image
-                              src={product.image}
-                              alt={product.title}
-                              fill
-                              className="object-contain opacity-50"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </div>
-            ) : (
-              // Desktop Horizontal Layout
-              <motion.div
-                className="flex gap-4"
-                animate={{
-                  x: `calc(50vw - 25vw - (${activeIndex} * (12vw + 1rem)))`,
-                }}
-                transition={{
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 30,
-                }}
-              >
-                {products.map((product, index) => {
-                  const isActive = index === activeIndex;
-                  return (
-                    <motion.div
-                      key={product.title}
-                      layout
-                      onClick={() => {
-                        setActiveIndex(index);
-                        setAutoScrollInterval(10000); // Manual click -> Set to 10s
-                      }}
-                      className={`relative flex h-[40vh] cursor-pointer overflow-hidden whitespace-pre-line rounded-4xl border border-white/10  transition-all duration-500 ease-in-out`}
-                      style={{
-                        width: isActive ? "50vw" : "12vw",
-                        minWidth: isActive ? "50vw" : "12vw",
-                      }}
-                    >
-                      <div
-                        className={`absolute inset-0 transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-50"}`}
-                        style={{ background: product.bg }}
-                      />
-                      <div
-                        className={`absolute inset-0 transition-opacity duration-500 ${isActive ? "opacity-0" : "opacity-70"} bg-black`}
-                      />
-                      <div className="absolute inset-0 bg-black/10" />
-
-                      {isActive ? (
-                        // --- ACTIVE STATE (Flex Row: Text Left, Image Right) ---
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.1, duration: 0.3 }}
-                          className="relative z-10 flex h-full w-full flex-row"
-                        >
-                          {/* Left: Title & Description */}
-                          <div className="flex w-1/2 flex-col justify-center p-6 sm:p-10">
-                            <div className="z-10">
-                              {product.comingSoon && (
-                                <span className="mb-2 inline-block rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/80">
-                                  Coming Soon
-                                </span>
-                              )}
-                              <div className="text-2xl font-bold leading-tight text-white sm:text-4xl md:text-5xl">
-                                {product.title}
-                              </div>
-                              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80">
-                                {product.description}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Right: Image */}
-                          <div className="relative z-10 flex w-1/2 items-center justify-center overflow-hidden">
-                            <div className="pointer-events-none absolute inset-0">
-                              {/* <Image
-                                src="/assets/line1.png"
-                                alt=""
-                                width={220}
-                                height={220}
-                                className="absolute left-4 top-10 h-auto w-20 opacity-95"
-                              />
-                              <Image
-                                src="/assets/line3.png"
-                                alt=""
-                                width={320}
-                                height={320}
-                                className="absolute right-10 top-6 h-auto w-20 opacity-95"
-                              />
-                              <Image
-                                src="/assets/line2.png"
-                                alt=""
-                                width={260}
-                                height={260}
-                                className="absolute bottom-4 left-40 h-auto w-16 opacity-95"
-                              /> */}
-                            </div>
-                            {product.image.includes("placeholder") ? (
-                              <div className="flex h-full w-full items-center justify-center text-white/30">
-                                <span className="text-center text-lg font-medium">
-                                  {product.subtitle === "Coming Soon"
-                                    ? "Coming Soon"
-                                    : product.title}
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="relative h-full w-full p-8">
-                                <motion.div
-                                  layoutId={`product-image-${product.title}`}
-                                  className="relative h-full w-full"
-                                >
-                                  <Image
-                                    src={product.image}
-                                    alt={product.title}
-                                    fill
-                                    className="object-contain drop-shadow-2xl"
-                                    priority
-                                  />
-                                </motion.div>
-                              </div>
-                            )}
-                          </div>
-                        </motion.div>
-                      ) : (
-                        // --- INACTIVE STATE (Image Only) ---
-                        <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden">
-                          {/* Vertical Text Label */}
-                          <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 transition-opacity duration-300 hover:opacity-100 sm:opacity-100">
-                            <span className="-rotate-90 whitespace-nowrap text-sm font-bold uppercase tracking-widest text-white mix-blend-difference">
-                              {product.title}
-                            </span>
-                          </div>
-
-                          {/* Image Preview */}
-                          <div className="absolute inset-0 flex items-center justify-center opacity-40 transition-opacity hover:opacity-60">
-                            {!product.image.includes("placeholder") && (
-                              <div className="relative h-full w-[25vw] flex-none p-8">
-                                <motion.div
-                                  layoutId={`product-image-${product.title}`}
-                                  className="relative h-full w-full"
-                                >
-                                  <Image
-                                    src={product.image}
-                                    alt={product.title}
-                                    fill
-                                    className="object-contain"
-                                  />
-                                </motion.div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
-            )}
-          </div>
-
-          {/* Product Navigation Dots/Titles */}
-          <div className="z-20 mt-8 hidden flex-col items-center justify-center gap-4 md:flex">
-            <div className="flex items-center gap-8 rounded-full border border-white/10 bg-black/20 px-8 py-3 pt-6 backdrop-blur-md">
-              {products.map((product, index) => {
-                const isActive = index === activeIndex;
-                return (
-                  <button
-                    key={product.title}
-                    onClick={() => {
-                      setActiveIndex(index);
-                      setAutoScrollInterval(10000);
-                    }}
-                    className={`group relative flex flex-col items-center gap-2 transition-all duration-300 ${
-                      isActive ? "opacity-100" : "opacity-40 hover:opacity-70"
-                    }`}
-                  >
-                    <span
-                      className={`text-sm font-medium uppercase tracking-widest transition-all duration-300 ${
-                        isActive ? "scale-110 text-white" : "text-white/80"
-                      }`}
-                    >
-                      {product.title.split(" (")[0].replace("\n", "")}
-                    </span>
+                    )}
                     <div
-                      className={`h-1 rounded-full transition-all duration-300 ${
-                        isActive ? "w-full" : "w-0 group-hover:w-1/2"
-                      }`}
-                      style={{
-                        background: `linear-gradient(to right, ${
-                          product.accent
-                            .replace("from-[", "")
-                            .replace("]", "")
-                            .split(" ")[0]
-                        }, ${
-                          product.accent.includes("to-[")
-                            ? product.accent.split("to-[")[1].split("]")[0]
-                            : "#fff"
-                        })`,
-                      }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 opacity-40 mix-blend-screen"
+                      style={{ background: `linear-gradient(to top, ${item.color}55, transparent)` }}
                     />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* <div className="mt-10 flex justify-center">
-            <a
-              href="/products/vibe-detection"
-              className="group relative flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white/90 backdrop-blur-sm transition-colors hover:bg-white/10"
-            >
-              <span className="rounded-full border border-white/15 bg-black/20 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-white/80">
-                New
-              </span>
-              <span className="text-white/90">Explore Vibe Detection Wristband</span>
-              <span className="text-white/50 transition-transform group-hover:translate-x-0.5">→</span>
-            </a>
-          </div> */}
-
-          {/* <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs text-white/70 backdrop-blur-sm">
-              <span>Scroll for more</span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className="h-4 w-4 text-white/60"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 14a1 1 0 01-.707-.293l-5-5a1 1 0 111.414-1.414L10 11.586l4.293-4.293a1 1 0 111.414 1.414l-5 5A1 1 0 0110 14z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </div>
-          </div> */}
-        </div>
-      </section>
-
-      {/* --- SECTION 2: MOVING HEAD --- */}
-      <section className="relative flex min-h-[60vh] w-full items-center justify-center overflow-hidden">
-        <div className="container relative z-10 mx-auto px-6 md:px-12 pb-20 sm:pb-0">
-          <div className="flex flex-col items-center gap-12 md:flex-row">
-            {/* Text */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInUp}
-              className="flex-1 text-center md:text-left"
-            >
-              <div className="rounded-3xl border border-white/10 bg-black p-8 transition-colors hover:bg-black/80 lg:p-12">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-blue/30 bg-brand-blue/10 px-4 py-1 text-sm font-medium text-brand-blue">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-blue opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-blue"></span>
-                  </span>
-                  Signal Transmission
-                </div>
-                <div className="bg-linear-to-r from-brand-blue to-brand-cyan bg-clip-text text-4xl font-bold text-transparent sm:text-5xl pb-2">
-                  Livibe Moving Head
-                </div>
-                <p className="mt-6 text-lg leading-relaxed text-white/80">
-                  Our professional infrared moving head provides precise control
-                  and specific location targeting, enabling dynamic effects like
-                  waving and symbolic patterns.
-                </p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                  {[
-                    "Infrared Technology",
-                    "Waving & Symbolic Effects",
-                    "Specific Location Control",
-                    "DMX Compatible",
-                  ].map((feature) => (
-                    <div key={feature} className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-blue/20 text-brand-blue">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          className="h-5 w-5"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                      <span className="text-sm font-medium text-white/90">
-                        {feature}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="relative mt-8 h-[260px] w-full overflow-hidden rounded-3xl border border-white/10 md:hidden">
-                <Image
-                  fill
-                  src="/products/Movinghead.png"
-                  alt="Moving Head"
-                  className="object-cover"
-                />
+                  </div>
+                </Frame>
               </div>
             </motion.div>
-            {/* Image */}
-            <div className="relative hidden h-[400px] w-full flex-1 overflow-hidden rounded-3xl md:block">
-              <Image
-                fill
-                src="/products/Movinghead.png"
-                alt="Moving Head"
-                className="object-cover"
-              />
-            </div>
-          </div>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* --- SECTION 3: WASHER --- */}
-      <section className="relative flex min-h-[60vh] w-full items-center justify-center overflow-hidden ">
-        <div className="container relative z-10 mx-auto px-6 md:px-12 pb-20 sm:pb-0">
-          <div className="flex flex-col-reverse items-center gap-12 md:flex-row">
-            {/* Image */}
-            <div className="relative hidden h-[400px] w-full flex-1 overflow-hidden rounded-3xl md:block">
-              <Image
-                fill
-                src="/products/Broadcaster.png"
-                alt="Washer"
-                className="object-cover"
-              />
-            </div>
-            {/* Text */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInUp}
-              className="flex-1 text-center md:text-left"
-            >
-              <div className="rounded-3xl border border-white/10 bg-black p-8 transition-colors hover:bg-black/80 lg:p-12">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-cyan/30 bg-brand-cyan/10 px-4 py-1 text-sm font-medium text-brand-cyan">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-cyan opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-cyan"></span>
-                  </span>
-                  Wide Coverage
-                </div>
-                <div className="bg-linear-to-r from-brand-cyan to-brand-blue bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
-                  Livibe Washer
-                </div>
-                <p className="mt-6 text-lg leading-relaxed text-white/80">
-                  High-intensity infrared washer designed for wide area coverage
-                  broadcast, ensuring seamless signal distribution across the
-                  entire venue.
-                </p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                  {[
-                    "Infrared Technology",
-                    "Wide Area Broadcast",
-                    "High Intensity Coverage",
-                    "DMX Compatible",
-                  ].map((feature) => (
-                    <div key={feature} className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-cyan/20 text-brand-cyan">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          className="h-5 w-5"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                      <span className="text-sm font-medium text-white/90">
-                        {feature}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="relative mt-8 h-[260px] w-full overflow-hidden rounded-3xl border border-white/10 md:hidden">
-                <Image
-                  fill
-                  src="/products/Broadcaster.png"
-                  alt="Washer"
-                  className="object-cover"
-                />
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- SECTION 3: CONSOLE --- */}
-      <section className="relative flex min-h-[60vh] w-full items-center justify-center overflow-hidden">
-        <div className="container relative z-10 mx-auto px-6 md:px-12 pb-20 sm:pb-0">
-          <div className="flex flex-col-reverse items-center gap-12 md:flex-row">
-            {/* Text */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInUp}
-              className="flex-1 text-center md:text-left"
-            >
-              <div className="rounded-3xl border border-white/10 bg-black p-8 transition-colors hover:bg-black/80 lg:p-12">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-green/30 bg-brand-green/10 px-4 py-1 text-sm font-medium text-brand-green">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-green opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-green"></span>
-                  </span>
-                  Control System
-                </div>
-                <div className="bg-linear-to-r from-brand-green to-brand-cyan bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
-                  Livibe Console
-                </div>
-                <p className="mt-6 text-lg leading-relaxed text-white/80">
-                  Allows lighting designers to simply create and manage effects.
-                  Fully compatible with GrandMA for a seamless lighting
-                  workflow.
-                </p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                  {[
-                    "GrandMA Compatible",
-                    "Real-time Control",
-                    "Easy Setup",
-                    "Effect Simulator",
-                  ].map((feature) => (
-                    <div key={feature} className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green/20 text-brand-green">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          className="h-5 w-5"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                      <span className="text-sm font-medium text-white/90">
-                        {feature}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="relative mt-8 h-[260px] w-full overflow-hidden rounded-3xl border border-white/10 md:hidden">
-                <ConsoleShowcase />
-              </div>
-            </motion.div>
-            {/* Image - Sliding Showcase */}
-            <div className="relative hidden h-[400px] w-full flex-1 overflow-hidden rounded-3xl md:block">
-              <ConsoleShowcase />
-            </div>
-          </div>
-        </div>
-      </section>
+      <VibeTeaser />
     </main>
   );
 }
 
-// --- SUB-COMPONENTS FOR SLIDESHOWS ---
+function SystemReadout({ names, optional }) {
+  const rows = [
+    ["01", names[0], "Design & cue", "#21D285"],
+    ["02", names[1], "IR broadcast", "#776AFF"],
+    ["03", names[2], "Light the crowd", "#46C7DE"],
+  ];
+  return (
+    <Frame className="hidden bg-black/60 p-5 backdrop-blur-sm lg:block">
+      <div className="flex items-center justify-between">
+        <Mono>System map</Mono>
+        <Mono className="text-brand-green">● Online</Mono>
+      </div>
+      <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
+        {rows.map(([n, name, role, c]) => (
+          <li key={n} className="flex items-center gap-4 py-3">
+            <Mono className="text-white/30">{n}</Mono>
+            <span className="size-1.5 rotate-45" style={{ backgroundColor: c, boxShadow: `0 0 8px ${c}` }} />
+            <span className="text-sm text-white">{name}</span>
+            <Mono className="ml-auto">{role}</Mono>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex items-center gap-4 border border-dashed border-white/15 px-3 py-3">
+        <Mono className="text-white/30">+</Mono>
+        <span className="size-1.5 rotate-45 bg-brand-pink" />
+        <span className="text-sm text-white/80">Vibe Detection</span>
+        <Mono className="ml-auto">{optional}</Mono>
+      </div>
+    </Frame>
+  );
+}
 
-function ConsoleShowcase() {
-  const [consoleMode, setConsoleMode] = useState("Simulator");
-  const [simImageIndex, setSimImageIndex] = useState(0);
+function DeviceSelector() {
+  const t = useCopy(COPY);
+  const devices = merge(DEVICES, t.devices);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const device = devices[active];
 
-  // Auto-rotation logic (copied from HomeClient)
   useEffect(() => {
-    let timeoutId;
-    if (consoleMode === "GrandMA") {
-      timeoutId = setTimeout(() => {
-        setConsoleMode("Simulator");
-        setSimImageIndex(0);
-      }, 5000);
-    } else if (consoleMode === "Simulator") {
-      timeoutId = setTimeout(() => {
-        if (simImageIndex === 0) {
-          setSimImageIndex(1);
-        } else {
-          setConsoleMode("GrandMA");
-          setSimImageIndex(0);
-        }
-      }, 4000);
-    }
-    return () => clearTimeout(timeoutId);
-  }, [consoleMode, simImageIndex]);
+    if (paused) return;
+    const id = setTimeout(() => setActive((a) => (a + 1) % DEVICES.length), 5000);
+    return () => clearTimeout(id);
+  }, [active, paused]);
 
   return (
-    <div className="relative h-full w-full bg-black">
-      <Image
-        fill
-        src="/products/Simulator_1.png"
-        alt="Sim 1"
-        className={`object-cover object-center transition-all duration-700 ${
-          consoleMode === "Simulator" && simImageIndex === 0
-            ? "scale-100 opacity-100"
-            : "scale-95 opacity-0"
-        }`}
-      />
-      <Image
-        fill
-        src="/products/Simulator_2.png"
-        alt="Sim 2"
-        className={`object-contain object-center transition-all duration-700 ${
-          consoleMode === "Simulator" && simImageIndex === 1
-            ? "scale-100 opacity-100"
-            : "scale-95 opacity-0"
-        }`}
-      />
-      <Image
-        fill
-        src="/products/GrandMA.jpg"
-        alt="GrandMA"
-        className={`object-cover object-center transition-all duration-700 ${
-          consoleMode === "GrandMA"
-            ? "scale-100 opacity-100"
-            : "scale-95 opacity-0"
-        }`}
-      />
-      {/* Optional Indicators */}
-      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-        <div
-          className={`h-1.5 rounded-full transition-all duration-300 ${consoleMode === "Simulator" && simImageIndex === 0 ? "w-6 bg-[#22C55E]" : "w-1.5 bg-white/20"}`}
+    <Section id="led-devices" className="scroll-mt-16">
+      <SectionHeader eyebrow="LED Devices" title={t.devicesHead.title} muted={t.devicesHead.muted} />
+
+      <motion.div
+        variants={reveal}
+        className="grid gap-10 lg:grid-cols-12"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <ul className="divide-y divide-white/10 border-y border-white/10 lg:col-span-5">
+          {devices.map((d, i) => {
+            const on = i === active;
+            return (
+              <li key={d.title}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActive(i);
+                    setPaused(true);
+                  }}
+                  className="relative flex w-full items-center gap-5 py-5 text-left"
+                >
+                  <Mono className={on ? "text-white/70" : "text-white/30"}>
+                    D-{String(i + 1).padStart(2, "0")}
+                  </Mono>
+                  <span
+                    className={`text-lg transition-colors sm:text-xl ${on ? "text-white" : "text-white/45 hover:text-white/75"}`}
+                  >
+                    {d.title}
+                  </span>
+                  <Mono className="ml-auto hidden sm:inline">{d.tag}</Mono>
+                  {on && (
+                    <motion.span
+                      layoutId="device-bar"
+                      className="absolute -left-px bottom-0 h-px w-full"
+                      style={{ backgroundColor: d.color, boxShadow: `0 0 10px ${d.color}` }}
+                    />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="lg:col-span-7">
+          <Frame className="p-2">
+            <div className="relative aspect-4/3 overflow-hidden bg-[radial-gradient(circle_at_50%_60%,#111,#000_70%)] sm:aspect-16/10">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
+                  backgroundSize: "40px 40px",
+                }}
+              />
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={device.title}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.02 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0"
+                >
+                  <div
+                    className="absolute left-1/2 top-1/2 size-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl"
+                    style={{ backgroundColor: device.color }}
+                  />
+                  <Image
+                    fill
+                    src={device.image}
+                    alt={device.title}
+                    sizes="(min-width: 1024px) 58vw, 100vw"
+                    className="object-contain p-10 drop-shadow-2xl sm:p-14"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute left-4 top-4">
+                <Mono className="text-white/70">Live preview</Mono>
+              </div>
+              <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 border-t border-white/10 bg-black/70 backdrop-blur-sm">
+                {device.specs.map(([k, v]) => (
+                  <div key={k} className="border-r border-white/10 px-4 py-3 last:border-r-0">
+                    <Mono className="block text-white/35">{k}</Mono>
+                    <div className="mt-1 text-sm text-white">{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Frame>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={device.title}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-6 max-w-xl leading-relaxed text-white/60"
+            >
+              {device.description}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+    </Section>
+  );
+}
+
+function VibeTeaser() {
+  const t = useCopy(COPY).teaser;
+  const to = useHref();
+  return (
+    <Section className="border-t border-white/10">
+      <motion.div variants={reveal}>
+        <Link
+          href={to("/products/vibe-detection")}
+          className="group relative grid items-center gap-8 overflow-hidden border border-white/10 p-8 transition-colors hover:border-white/25 sm:p-12 lg:grid-cols-12"
+        >
+          <div className="pointer-events-none absolute -right-20 top-1/2 size-[480px] -translate-y-1/2 rounded-full bg-brand-pink/25 opacity-60 blur-[120px] transition-opacity duration-700 group-hover:opacity-100" />
+          <div className="relative lg:col-span-7">
+            <Eyebrow color="#CE56CF">New · Vibe Detection</Eyebrow>
+            <h3 className="mt-6 text-3xl font-medium tracking-tight sm:text-5xl">
+              {t.title}
+              <br />
+              <span className="text-white/45">{t.muted}</span>
+            </h3>
+            <p className="mt-5 max-w-md text-white/60">
+              {t.text}
+            </p>
+            <span className="mt-8 inline-flex items-center gap-2 text-sm text-white/80 group-hover:text-white">
+              {t.cta}
+              <span className="transition-transform group-hover:translate-x-1">›</span>
+            </span>
+          </div>
+          <div className="relative h-64 lg:col-span-5 lg:h-80">
+            <Image
+              fill
+              src="/products/Vibe-Detection-FrontBack.png"
+              alt="Vibe Detection wristband"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-contain transition-transform duration-700 group-hover:scale-105"
+            />
+          </div>
+        </Link>
+      </motion.div>
+    </Section>
+  );
+}
+
+function ConsoleShowcase() {
+  const slides = [
+    { src: "/products/Simulator_1.png", alt: "Livibe Console simulator", fit: "object-cover" },
+    { src: "/products/Simulator_2.png", alt: "Livibe Console effect editor", fit: "object-contain" },
+    { src: "/products/GrandMA.jpg", alt: "GrandMA integration", fit: "object-cover" },
+  ];
+  const [i, setI] = useState(0);
+
+  useEffect(() => {
+    const id = setTimeout(() => setI((v) => (v + 1) % slides.length), 4000);
+    return () => clearTimeout(id);
+  }, [i, slides.length]);
+
+  return (
+    <div className="absolute inset-0 bg-black">
+      {slides.map((s, idx) => (
+        <Image
+          key={s.src}
+          fill
+          src={s.src}
+          alt={s.alt}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          className={`${s.fit} transition-all duration-700 ${idx === i ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
         />
-        <div
-          className={`h-1.5 rounded-full transition-all duration-300 ${consoleMode === "Simulator" && simImageIndex === 1 ? "w-6 bg-[#22C55E]" : "w-1.5 bg-white/20"}`}
-        />
-        <div
-          className={`h-1.5 rounded-full transition-all duration-300 ${consoleMode === "GrandMA" ? "w-6 bg-[#22C55E]" : "w-1.5 bg-white/20"}`}
-        />
+      ))}
+      <div className="absolute bottom-4 left-4 flex gap-1.5">
+        {slides.map((s, idx) => (
+          <button
+            key={s.src}
+            type="button"
+            aria-label={s.alt}
+            onClick={() => setI(idx)}
+            className={`h-1 transition-all duration-300 ${idx === i ? "w-8 bg-brand-green" : "w-3 bg-white/30"}`}
+          />
+        ))}
       </div>
     </div>
   );

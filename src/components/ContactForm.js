@@ -1,8 +1,31 @@
 "use client";
 
 import { useState } from "react";
+import { useCopy } from "@/i18n";
+
+const COPY = {
+  en: {
+    firstName: "First name",
+    lastName: "Last name",
+    email: "Email",
+    organization: "Organization",
+    note: "Tell us about your event",
+    submit: "Send brief",
+    opening: "Opening your email client...",
+  },
+  th: {
+    firstName: "ชื่อ",
+    lastName: "นามสกุล",
+    email: "อีเมล",
+    organization: "บริษัทหรือองค์กร",
+    note: "รายละเอียดงาน เช่น ประเภทงาน วันที่จัด และจำนวนผู้ชมโดยประมาณ",
+    submit: "ส่งข้อมูล",
+    opening: "ระบบกำลังเปิดโปรแกรมอีเมลของท่าน...",
+  },
+};
 
 export default function ContactForm() {
+  const t = useCopy(COPY);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -40,8 +63,8 @@ ${formData.note}`;
   };
 
   return (
-    <div className="js-reveal mt-6 overflow-hidden rounded-2xl bg-linear-to-br from-white/20 to-white/5 p-px">
-      <form onSubmit={handleSubmit} className="rounded-2xl bg-black/40 p-5 backdrop-blur-xl">
+    <div className="mt-6">
+      <form onSubmit={handleSubmit}>
         <div className="grid gap-3">
           <div className="flex gap-3">
             <input
@@ -49,18 +72,18 @@ ${formData.note}`;
               name="firstName"
               value={formData.firstName}
               onChange={handleChange}
-              placeholder="First name"
+              placeholder={t.firstName}
               required
-              className="w-1/2 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
+              className="w-1/2 border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder-white/35 outline-hidden transition-colors focus:border-brand-cyan/60 focus:bg-white/[0.05]"
             />
             <input
               type="text"
               name="lastName"
               value={formData.lastName}
               onChange={handleChange}
-              placeholder="Last name"
+              placeholder={t.lastName}
               required
-              className="w-1/2 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
+              className="w-1/2 border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder-white/35 outline-hidden transition-colors focus:border-brand-cyan/60 focus:bg-white/[0.05]"
             />
           </div>
           <input
@@ -68,37 +91,37 @@ ${formData.note}`;
             name="email"
             value={formData.email}
             onChange={handleChange}
-            placeholder="Email"
+            placeholder={t.email}
             required
-            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
+            className="w-full border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder-white/35 outline-hidden transition-colors focus:border-brand-cyan/60 focus:bg-white/[0.05]"
           />
           <input
             type="text"
             name="organization"
             value={formData.organization}
             onChange={handleChange}
-            placeholder="Organization"
-            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
+            placeholder={t.organization}
+            className="w-full border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder-white/35 outline-hidden transition-colors focus:border-brand-cyan/60 focus:bg-white/[0.05]"
           />
           <textarea
             name="note"
             value={formData.note}
             onChange={handleChange}
-            placeholder="Note"
+            placeholder={t.note}
             rows={4}
-            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
+            className="w-full border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder-white/35 outline-hidden transition-colors focus:border-brand-cyan/60 focus:bg-white/[0.05]"
           />
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-white/90"
+              className="w-full rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:bg-white/85"
             >
-              Submit
+              {t.submit}
             </button>
           </div>
           {status === "success" && (
-            <p className="text-center text-sm text-green-400">
-              Opening your email client...
+            <p className="text-center font-mono text-[11px] uppercase tracking-[0.18em] text-brand-green">
+              {t.opening}
             </p>
           )}
           {status === "error" && (

@@ -2,243 +2,283 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import ContactModal from "@/components/ContactModal";
+import { localizeHref, stripLocale, useCopy, useLocale } from "@/i18n";
 
-// Header: sticky top navigation with elevated z-index to avoid overlap
+const COPY = {
+  en: {
+    nav: { "/products": "Products", "/effects": "Effects", "/projects": "Projects", "/about": "About" },
+    menu: [
+      { title: "LED Devices", text: "Wristband 2/8 LEDs, Stick, Venue" },
+      { title: "Signal & Control", text: "Moving Head, Washer, Console" },
+      { title: "Vibe Detection", text: "Audience vibe & motion insights" },
+    ],
+    contact: "Contact us",
+    isNew: "New",
+    toggle: "Toggle menu",
+    home: "Livibe home",
+  },
+  th: {
+    nav: { "/products": "สินค้า", "/effects": "เอฟเฟกต์", "/projects": "ผลงาน", "/about": "เกี่ยวกับเรา" },
+    menu: [
+      { title: "อุปกรณ์ LED", text: "ริสแบนด์ 2 และ 8 LED, LED Stick และ LED Venue" },
+      { title: "ระบบสัญญาณและการควบคุม", text: "Moving Head, Washer และ Console" },
+      { title: "Vibe Detection", text: "วิเคราะห์การมีส่วนร่วมและการเคลื่อนไหวของผู้ชม" },
+    ],
+    contact: "ติดต่อเรา",
+    isNew: "ใหม่",
+    toggle: "เปิดหรือปิดเมนู",
+    home: "หน้าแรก Livibe",
+  },
+};
+
+const NAV = ["/products", "/effects", "/projects", "/about"];
+
+const PRODUCT_MENU = [
+  { href: "/products#led-devices", color: "#46C7DE" },
+  { href: "/products#signal", color: "#776AFF" },
+  { href: "/products/vibe-detection", color: "#CE56CF", isNew: true },
+];
+
+// Global top navigation: hides on scroll down, turns solid once scrolled.
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isProductDropdownOpen, setIsProductDropdownOpen] = useState(false);
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [productOpen, setProductOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const { scrollY } = useScroll();
-  const lastYRef = useRef(0);
-  const lastDirectionRef = useRef("down");
+  const anchorY = useRef(0);
+  const lastDir = useRef("down");
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious() || 0;
-    const currentDirection = latest > previous ? "down" : "up";
-
-    if (currentDirection !== lastDirectionRef.current) {
-      lastDirectionRef.current = currentDirection;
-      lastYRef.current = latest;
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() || 0;
+    const dir = y > prev ? "down" : "up";
+    if (dir !== lastDir.current) {
+      lastDir.current = dir;
+      anchorY.current = y;
     }
-
-    if (currentDirection === "down" && latest > 150) {
-      setHidden(true);
-    } else if (currentDirection === "up") {
-      // Show navbar if scrolled up more than 100px or near the top
-      if (lastYRef.current - latest > 100 || latest < 150) {
-        setHidden(false);
-      }
-    }
+    setSolid(y > 24);
+    if (dir === "down" && y > 150 && !menuOpen) setHidden(true);
+    else if (dir === "up" && (anchorY.current - y > 80 || y < 150)) setHidden(false);
   });
+
+  const locale = useLocale();
+  const t = useCopy(COPY);
+  const to = (href) => localizeHref(href, locale);
+  const route = stripLocale(pathname);
+  const isActive = (href) => route === href || route.startsWith(`${href}/`);
+  // Same page in the other language.
+  const altHref = (target) => localizeHref(route, target);
 
   return (
     <>
-    <motion.div
-      variants={{
-        visible: { y: 0 },
-        hidden: { y: "-100%" },
-      }}
-      animate={hidden ? "hidden" : "visible"}
-      transition={{ duration: 0.35, ease: "easeInOut" }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-sm supports-backdrop-filter:bg-black/60"
-    >
-      <div className="mx-auto max-w-7xl px-4 py-3">
-        <div
-          className={`flex flex-wrap items-center gap-8 border border-white/10 bg-black/20 px-4 py-2 text-white backdrop-blur-sm transition sm:gap-10 ${
-            isMenuOpen ? "rounded-2xl" : "rounded-full"
-          }`}
-        >
-          <Link href="/" className="relative h-6 w-24 sm:h-7 sm:w-28">
-            <Image fill src="/logo/livibe-logo.svg" alt="Livibe logo" />
+      <motion.header
+        animate={{ y: hidden ? "-100%" : 0 }}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
+        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+          solid || menuOpen
+            ? "border-white/10 bg-black/75 backdrop-blur-md"
+            : "border-transparent bg-transparent"
+        }`}
+      >
+        <nav className="mx-auto flex h-16 max-w-7xl items-center gap-10 px-6">
+          <Link href={to("/")} className="relative h-6 w-24 shrink-0 sm:h-7 sm:w-28" aria-label={t.home}>
+            <Image fill src="/logo/livibe-logo.svg" alt="Livibe" priority />
           </Link>
 
-          {/* Desktop Menu */}
-          <div className="hidden items-center gap-8 sm:flex">
-            <div
-              className="relative"
-              onMouseEnter={() => setIsProductDropdownOpen(true)}
-              onMouseLeave={() => setIsProductDropdownOpen(false)}
-            >
-              <div className="inline-flex items-center">
-                <Link
-                  href="/products#led-products"
-                  className="inline-flex items-center gap-1 text-sm text-white/90 hover:text-white focus:outline-hidden"
-                >
-                  Product
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-4 w-4 text-white/60"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </Link>
-
+          <div className="hidden items-center gap-8 md:flex">
+            {NAV.map((href) =>
+              href === "/products" ? (
                 <div
-                  className={`absolute left-0 top-full w-[260px] pt-2 transition-all duration-200 ${
-                    isProductDropdownOpen
-                      ? "pointer-events-auto opacity-100"
-                      : "pointer-events-none opacity-0"
-                  }`}
+                  key={href}
+                  className="relative"
+                  onMouseEnter={() => setProductOpen(true)}
+                  onMouseLeave={() => setProductOpen(false)}
                 >
-                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-black p-2 backdrop-blur-sm">
-                    <Link
-                      href="/products#led-products"
-                      className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-white/90 hover:bg-white/10 hover:text-white"
-                      onClick={() => setIsProductDropdownOpen(false)}
-                    >
-                      <div>
-                        <div className="font-medium">LED Devices</div>
-                        <div className="mt-0.5 text-xs text-white/60">
-                          Wristband 2/8 LEDs, Stick, Venue
+                  <NavLink href={to(href)} active={isActive(href)}>
+                    {t.nav[href]}
+                    <span className="ml-1 text-white/40">▾</span>
+                  </NavLink>
+                  <AnimatePresence>
+                    {productOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18 }}
+                        className="absolute -left-4 top-full w-72 pt-4"
+                      >
+                        <div className="border border-white/10 bg-black/95 p-2 backdrop-blur-md">
+                          {PRODUCT_MENU.map((p, i) => (
+                            <Link
+                              key={p.href}
+                              href={to(p.href)}
+                              onClick={() => setProductOpen(false)}
+                              className="flex items-start gap-3 px-3 py-3 transition-colors hover:bg-white/5"
+                            >
+                              <span
+                                className="mt-1.5 size-1.5 shrink-0 rotate-45"
+                                style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}` }}
+                              />
+                              <span>
+                                <span className="flex items-center gap-2 text-sm text-white">
+                                  {t.menu[i].title}
+                                  {p.isNew && (
+                                    <span className="border border-white/20 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-white/70">
+                                      {t.isNew}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-white/50">{t.menu[i].text}</span>
+                              </span>
+                            </Link>
+                          ))}
                         </div>
-                      </div>
-                    </Link>
-                    <Link
-                      href="/products/vibe-detection"
-                      className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-white/90 hover:bg-white/10 hover:text-white"
-                      onClick={() => setIsProductDropdownOpen(false)}
-                    >
-                      <div>
-                        <div className="flex items-center gap-2 font-medium">
-                          Vibe Detection Wristband
-                          <span className="rounded-full border border-white/15 bg-black/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white/80">
-                            New
-                          </span>
-                        </div>
-                        <div className="mt-0.5 text-xs text-white/60">
-                          Audience vibe & motion insights
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-              </div>
-            </div>
-            <Link
-              href="/effects"
-              className="text-sm text-white/90 hover:text-white"
-            >
-              Effect
-            </Link>
-            <Link
-              href="/about"
-              className="text-sm text-white/90 hover:text-white"
-            >
-              About us
-            </Link>
-          </div>
-          {/* Contact Us button — desktop */}
-          <div className="ml-auto hidden sm:flex">
-            <button
-              onClick={() => setIsContactOpen(true)}
-              className="rounded-full bg-white px-4 py-1.5 text-sm text-black transition hover:bg-white/90"
-            >
-              Contact Us
-            </button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="ml-auto flex items-center sm:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-white/90 hover:text-white focus:outline-hidden"
-              aria-label="Toggle menu"
-            >
-              {isMenuOpen ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="h-6 w-6"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
               ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="h-6 w-6"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-                  />
-                </svg>
-              )}
+                <NavLink key={href} href={to(href)} active={isActive(href)}>
+                  {t.nav[href]}
+                </NavLink>
+              ),
+            )}
+          </div>
+
+          <div className="ml-auto hidden items-center gap-6 md:flex">
+            <LangSwitch locale={locale} altHref={altHref} />
+            <button
+              onClick={() => setContactOpen(true)}
+              className="rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition hover:bg-white/85"
+            >
+              {t.contact}
             </button>
           </div>
 
-          {/* Mobile Menu Dropdown */}
-          {isMenuOpen && (
-            <div className="basis-full sm:hidden">
-              <div className="mt-4 flex flex-col gap-4 border-t border-white/0 pt-4">
-                <div className="flex flex-col gap-2">
-                  <div className="text-base text-white/90">Product</div>
-                  <div className="ml-3 flex flex-col gap-2 border-l border-white/10 pl-3">
-                    <Link
-                      href="/products#led-products"
-                      className="text-sm text-white/80 hover:text-white"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      LED Wristband
-                    </Link>
-                    <Link
-                      href="/products/vibe-detection"
-                      className="text-sm text-white/80 hover:text-white"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Vibe Detection Wristband
-                    </Link>
-                  </div>
-                </div>
+          <div className="ml-auto md:hidden">
+            <LangSwitch locale={locale} altHref={altHref} />
+          </div>
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            className="flex size-10 items-center justify-center text-white/90 md:hidden"
+            aria-label={t.toggle}
+            aria-expanded={menuOpen}
+          >
+            <span className="relative block h-3 w-5">
+              <span
+                className={`absolute left-0 h-px w-5 bg-white transition-all ${menuOpen ? "top-1.5 rotate-45" : "top-0"}`}
+              />
+              <span
+                className={`absolute left-0 h-px w-5 bg-white transition-all ${menuOpen ? "top-1.5 -rotate-45" : "top-3"}`}
+              />
+            </span>
+          </button>
+        </nav>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden border-t border-white/10 md:hidden"
+            >
+              <div className="flex flex-col px-6 py-6">
+                {NAV.map((href, i) => (
+                  <Link
+                    key={href}
+                    href={to(href)}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-4 border-b border-white/10 py-4"
+                  >
+                    <span className="font-mono text-[10px] text-white/35">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className={`text-lg ${isActive(href) ? "text-white" : "text-white/75"}`}>
+                      {t.nav[href]}
+                    </span>
+                  </Link>
+                ))}
                 <Link
-                  href="/effects"
-                  className="text-base text-white/90 hover:text-white"
-                  onClick={() => setIsMenuOpen(false)}
+                  href={to("/products/vibe-detection")}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-4 border-b border-white/10 py-4"
                 >
-                  Effect
-                </Link>
-                <Link
-                  href="/about"
-                  className="text-base text-white/90 hover:text-white"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  About us
+                  <span className="font-mono text-[10px] text-white/35">05</span>
+                  <span className="text-lg text-white/75">Vibe Detection</span>
+                  <span className="border border-white/20 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-white/70">
+                    {t.isNew}
+                  </span>
                 </Link>
                 <button
-                  onClick={() => { setIsMenuOpen(false); setIsContactOpen(true); }}
-                  className="w-full rounded-full bg-white py-2 text-sm font-semibold text-black transition hover:bg-white/90"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setContactOpen(true);
+                  }}
+                  className="mt-6 w-full rounded-full bg-white py-3 text-sm font-medium text-black"
                 >
-                  Contact Us
+                  {t.contact}
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
-        </div>
-      </div>
-    </motion.div>
+        </AnimatePresence>
+      </motion.header>
 
-    <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </>
+  );
+}
+
+function NavLink({ href, active, children }) {
+  return (
+    <Link
+      href={href}
+      className={`relative inline-flex items-center py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+        active ? "text-white" : "text-white/60 hover:text-white"
+      }`}
+    >
+      {children}
+      {active && (
+        <span className="absolute inset-x-0 -bottom-px h-px bg-brand-cyan shadow-[0_0_8px_#46C7DE]" />
+      )}
+    </Link>
+  );
+}
+
+// EN / TH switch: links to the same page in the other language.
+function LangSwitch({ locale, altHref }) {
+  return (
+    <div className="flex items-center font-mono text-[11px] tracking-[0.18em]" aria-label="Language">
+      {[
+        ["en", "EN", "English"],
+        ["th", "TH", "ภาษาไทย"],
+      ].map(([code, label, name], i) => (
+        <span key={code} className="flex items-center">
+          {i > 0 && <span className="px-2 text-white/25">/</span>}
+          {code === locale ? (
+            <span className="text-white" aria-current="true">
+              {label}
+            </span>
+          ) : (
+            <Link
+              href={altHref(code)}
+              hrefLang={code}
+              lang={code}
+              title={name}
+              className="text-white/45 transition-colors hover:text-white"
+            >
+              {label}
+            </Link>
+          )}
+        </span>
+      ))}
+    </div>
   );
 }

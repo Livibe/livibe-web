@@ -1,8 +1,10 @@
-import { Poppins, Taviraj } from "next/font/google";
+import { Geist_Mono, Poppins, Prompt, Taviraj } from "next/font/google";
 import Script from "next/script";
 
 import "./globals.css";
 import Header from "../components/Header";
+import Footer from "../components/Footer";
+import HtmlLang from "../components/HtmlLang";
 
 const poppins = Poppins({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
@@ -18,6 +20,21 @@ const taviraj = Taviraj({
   subsets: ["latin", "thai"],
   display: "swap",
   preload: true,
+});
+
+// Thai glyphs: Poppins has none, so the browser falls back to Prompt per glyph.
+const prompt = Prompt({
+  weight: ["300", "400", "500", "600"],
+  variable: "--next-font-thai",
+  subsets: ["thai"],
+  display: "swap",
+  preload: false,
+});
+
+const geistMono = Geist_Mono({
+  variable: "--next-font-mono",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata = {
@@ -56,8 +73,17 @@ export const metadata = {
   robots: {
     index: true,
     follow: true,
-    "max-image-preview": "none",
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  category: "technology",
+  applicationName: "Livibe",
+  publisher: "Livibe",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -98,7 +124,24 @@ const jsonLd = {
       },
       description:
         "Livibe delivers LED wristband systems, synchronized concert lighting, and immersive live event experiences.",
-      sameAs: ["https://www.livibe.co"],
+      slogan: "Ignite the crowd. Light up moments.",
+      email: "japan@livibe.co",
+      sameAs: ["https://www.youtube.com/@LivibeExperience"],
+      address: { "@type": "PostalAddress", addressCountry: "TH" },
+      areaServed: "TH",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        email: "japan@livibe.co",
+        availableLanguage: ["English", "Thai"],
+      },
+      knowsAbout: [
+        "LED wristbands",
+        "Infrared crowd lighting",
+        "Concert lighting design",
+        "Immersive live events",
+        "Audience engagement technology",
+      ],
     },
     {
       "@type": "WebSite",
@@ -106,12 +149,14 @@ const jsonLd = {
       url: "https://www.livibe.co",
       name: "Livibe",
       publisher: { "@id": "https://www.livibe.co/#organization" },
+      inLanguage: ["en", "th"],
     },
     {
       "@type": "SiteNavigationElement",
-      name: ["Products", "Effects", "Projects", "About Us"],
+      name: ["Products", "Vibe Detection", "Effects", "Projects", "About Us"],
       url: [
         "https://www.livibe.co/products",
+        "https://www.livibe.co/products/vibe-detection",
         "https://www.livibe.co/effects",
         "https://www.livibe.co/projects",
         "https://www.livibe.co/about",
@@ -120,10 +165,15 @@ const jsonLd = {
   ],
 };
 
+export const viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+};
+
 // App-wide layout including global header and fonts
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="md:snap-y md:snap-mandatory">
+    <html lang="en" className="bg-black">
       <head>
         <script
           type="application/ld+json"
@@ -131,7 +181,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body
-        className={`${poppins.variable} ${taviraj.variable} font-sans overflow-x-hidden`}
+        className={`${poppins.variable} ${taviraj.variable} ${geistMono.variable} ${prompt.variable} font-sans overflow-x-hidden`}
       >
         <Script
           async
@@ -146,8 +196,10 @@ export default function RootLayout({ children }) {
             gtag('config', 'G-4YLER6W49Z');
           `}
         </Script>
+        <HtmlLang />
         <Header />
-        <div className="relative z-10 pt-4">{children}</div>
+        <div className="relative z-10">{children}</div>
+        <Footer />
       </body>
     </html>
   );

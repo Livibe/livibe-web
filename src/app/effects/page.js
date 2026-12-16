@@ -1,31 +1,29 @@
+import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import EffectsClient from "@/components/EffectsClient";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Effects – Synchronized LED Concert Lighting Effects",
   description:
-    "Discover Livibe's LED lighting effects: colouring, waving, symbols, grouping, fading, and interactive modes. Signature patterns for immersive live shows.",
+    "Six signature LED wristband effects for live shows: colouring, waving, symbols, grouping and fading, plus interactive modes coming soon. Programmed on the Livibe Console and cued live.",
+  path: "/effects",
   keywords: [
     "concert lighting effects",
     "synchronized LED effects",
-    "crowd waving LED",
-    "immersive lighting effects",
-    "immersive experience lighting",
-    "lighting design effects",
-    "lighting innovation concert",
-    "wristband light effects",
-    "concert LED patterns",
+    "LED wristband effects",
+    "crowd wave lighting",
     "interactive crowd lighting",
+    "concert LED patterns",
     "live show lighting effects",
-    "infrared lighting effects",
   ],
-  openGraph: {
-    title: "Livibe Effects – Synchronized LED Concert Lighting",
-    description:
-      "Colouring, waving, symbols, grouping, fading, and interactive LED lighting effects for live concerts and events.",
-    url: "https://www.livibe.co/effects",
-  },
-};
+});
+
+const breadcrumbs = breadcrumbJsonLd([{ name: "Effects", path: "/effects" }]);
 
 export default function EffectsPage() {
-  return <EffectsClient />;
+  return (
+    <>
+      <JsonLd data={breadcrumbs} />
+      <EffectsClient />
+    </>
+  );
 }

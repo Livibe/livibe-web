@@ -28,4 +28,4 @@ The site is fully static: no API routes or server code. The contact form opens t
 - `src/app/` pages, layout, sitemap
 - `src/components/` page sections and shared UI
 - `src/data/project.js` project list shown on the home and projects pages
-- `public/` images and videos (keep videos small: Cloudflare limits files to 25 MB)
+- `public/` images (the showcase video is embedded from YouTube; keep any self-hosted file under Cloudflare's 25 MB limit)

@@ -11,6 +11,7 @@
 
 # next.js
 /.next/
+/.next-build/
 /out/
 
 # production
@@ -28,8 +29,8 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# vercel
-.vercel
+# cloudflare
+.wrangler/
 
 # typescript
 *.tsbuildinfo

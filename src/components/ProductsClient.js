@@ -158,7 +158,7 @@ export default function ProductsClient() {
                         setActiveIndex(index);
                         setAutoScrollInterval(10000);
                       }}
-                      className={`relative w-full flex-shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-black transition-all duration-500 ease-in-out ${
+                      className={`relative w-full shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-black transition-all duration-500 ease-in-out ${
                         isActive ? "h-[400px]" : "h-[80px]"
                       }`}
                     >
@@ -259,7 +259,7 @@ export default function ProductsClient() {
                         setActiveIndex(index);
                         setAutoScrollInterval(10000); // Manual click -> Set to 10s
                       }}
-                      className={`relative flex h-[40vh] cursor-pointer overflow-hidden whitespace-pre-line rounded-[2rem] border border-white/10  transition-all duration-500 ease-in-out`}
+                      className={`relative flex h-[40vh] cursor-pointer overflow-hidden whitespace-pre-line rounded-4xl border border-white/10  transition-all duration-500 ease-in-out`}
                       style={{
                         width: isActive ? "50vw" : "12vw",
                         minWidth: isActive ? "50vw" : "12vw",
@@ -355,7 +355,7 @@ export default function ProductsClient() {
                         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden">
                           {/* Vertical Text Label */}
                           <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 transition-opacity duration-300 hover:opacity-100 sm:opacity-100">
-                            <span className="rotate-[-90deg] whitespace-nowrap text-sm font-bold uppercase tracking-widest text-white mix-blend-difference">
+                            <span className="-rotate-90 whitespace-nowrap text-sm font-bold uppercase tracking-widest text-white mix-blend-difference">
                               {product.title}
                             </span>
                           </div>
@@ -436,7 +436,7 @@ export default function ProductsClient() {
           {/* <div className="mt-10 flex justify-center">
             <a
               href="/products/vibe-detection"
-              className="group relative flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white/90 backdrop-blur transition-colors hover:bg-white/10"
+              className="group relative flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white/90 backdrop-blur-sm transition-colors hover:bg-white/10"
             >
               <span className="rounded-full border border-white/15 bg-black/20 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-white/80">
                 New
@@ -447,7 +447,7 @@ export default function ProductsClient() {
           </div> */}
 
           {/* <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs text-white/70 backdrop-blur">
+            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs text-white/70 backdrop-blur-sm">
               <span>Scroll for more</span>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -486,7 +486,7 @@ export default function ProductsClient() {
                   </span>
                   Signal Transmission
                 </div>
-                <div className="bg-gradient-to-r from-brand-blue to-brand-cyan bg-clip-text text-4xl font-bold text-transparent sm:text-5xl pb-2">
+                <div className="bg-linear-to-r from-brand-blue to-brand-cyan bg-clip-text text-4xl font-bold text-transparent sm:text-5xl pb-2">
                   Livibe Moving Head
                 </div>
                 <p className="mt-6 text-lg leading-relaxed text-white/80">
@@ -575,7 +575,7 @@ export default function ProductsClient() {
                   </span>
                   Wide Coverage
                 </div>
-                <div className="bg-gradient-to-r from-brand-cyan to-brand-blue bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
+                <div className="bg-linear-to-r from-brand-cyan to-brand-blue bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
                   Livibe Washer
                 </div>
                 <p className="mt-6 text-lg leading-relaxed text-white/80">
@@ -646,7 +646,7 @@ export default function ProductsClient() {
                   </span>
                   Control System
                 </div>
-                <div className="bg-gradient-to-r from-brand-green to-brand-cyan bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
+                <div className="bg-linear-to-r from-brand-green to-brand-cyan bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
                   Livibe Console
                 </div>
                 <p className="mt-6 text-lg leading-relaxed text-white/80">

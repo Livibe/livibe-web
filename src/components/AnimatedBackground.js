@@ -5,8 +5,8 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 
 function StaticAnimatedBackground() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#776AFF]">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#776AFF] via-[#A500FF] to-[#CE56CF]" />
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-brand-blue">
+      <div className="absolute inset-0 bg-linear-to-br from-[#776AFF] via-[#A500FF] to-[#CE56CF]" />
       <div
         className="absolute inset-0"
         style={{
@@ -15,7 +15,7 @@ function StaticAnimatedBackground() {
         }}
       />
       <div className="absolute inset-0 bg-grain opacity-[0.06] mix-blend-overlay pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_45%,_#000_100%)] pointer-events-none opacity-25" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,#000_100%)] pointer-events-none opacity-25" />
     </div>
   );
 }
@@ -164,8 +164,8 @@ function MotionAnimatedBackground() {
   const shape4X = useTransform(smoothProgress, [0, HERO_END], ["-18vw", "-10vw"]); // Right to left is negative X? No, right: 18% is 18% from right. x: -18vw means moved left by 18vw.
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#776AFF]">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#776AFF] via-[#A500FF] to-[#CE56CF]" />
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-brand-blue">
+      <div className="absolute inset-0 bg-linear-to-br from-[#776AFF] via-[#A500FF] to-[#CE56CF]" />
       <div
         className="absolute inset-0"
         style={{
@@ -176,7 +176,7 @@ function MotionAnimatedBackground() {
 
       {/* 2) Primary Wave (Bottom-Left) */}
       <motion.div
-        className="absolute h-[100vh] w-[140vw]"
+        className="absolute h-screen w-[140vw]"
         style={{
           bottom: 0,
           left: 0,
@@ -328,7 +328,7 @@ function MotionAnimatedBackground() {
       <div className="absolute inset-0 bg-grain opacity-[0.08] mix-blend-overlay pointer-events-none" />
 
       {/* 8) Vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_45%,_#000_100%)] pointer-events-none opacity-25" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,#000_100%)] pointer-events-none opacity-25" />
     </div>
   );
 }

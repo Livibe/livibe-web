@@ -1,4 +1,4 @@
-// prettier.config.js
+/** @type {import("prettier").Config} */
 module.exports = {
-  plugins: ['prettier-plugin-tailwindcss'],
-}
+  plugins: ["prettier-plugin-tailwindcss"],
+};

@@ -40,7 +40,7 @@ ${formData.note}`;
   };
 
   return (
-    <div className="js-reveal mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-white/20 to-white/5 p-[1px]">
+    <div className="js-reveal mt-6 overflow-hidden rounded-2xl bg-linear-to-br from-white/20 to-white/5 p-px">
       <form onSubmit={handleSubmit} className="rounded-2xl bg-black/40 p-5 backdrop-blur-xl">
         <div className="grid gap-3">
           <div className="flex gap-3">
@@ -51,7 +51,7 @@ ${formData.note}`;
               onChange={handleChange}
               placeholder="First name"
               required
-              className="w-1/2 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/20"
+              className="w-1/2 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
             />
             <input
               type="text"
@@ -60,7 +60,7 @@ ${formData.note}`;
               onChange={handleChange}
               placeholder="Last name"
               required
-              className="w-1/2 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/20"
+              className="w-1/2 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
             />
           </div>
           <input
@@ -70,7 +70,7 @@ ${formData.note}`;
             onChange={handleChange}
             placeholder="Email"
             required
-            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/20"
+            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
           />
           <input
             type="text"
@@ -78,7 +78,7 @@ ${formData.note}`;
             value={formData.organization}
             onChange={handleChange}
             placeholder="Organization"
-            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/20"
+            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
           />
           <textarea
             name="note"
@@ -86,7 +86,7 @@ ${formData.note}`;
             onChange={handleChange}
             placeholder="Note"
             rows={4}
-            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/20"
+            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder-white/40 outline-hidden focus:border-white/20"
           />
           <div className="pt-2">
             <button

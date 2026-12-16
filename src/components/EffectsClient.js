@@ -141,7 +141,7 @@ export default function EffectsClient() {
                 {/* Short Video Box (Bottom Right) */}
                 <div className="flex-1 rounded-[2.5rem] bg-black/40 border border-white/10 relative overflow-hidden h-[200px] lg:h-auto">
                   <EffectDotsPreview dots={e.dots} dim={e.dim} mode={e.title} />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-black/20" />
                   <div className="absolute bottom-6 left-6 text-white/60 text-xs z-10 font-medium uppercase tracking-widest">
                     {e.title} Visual
                   </div>

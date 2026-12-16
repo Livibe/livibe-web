@@ -44,11 +44,11 @@ export default function Header() {
       }}
       animate={hidden ? "hidden" : "visible"}
       transition={{ duration: 0.35, ease: "easeInOut" }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur supports-[backdrop-filter]:bg-black/60"
+      className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-sm supports-backdrop-filter:bg-black/60"
     >
       <div className="mx-auto max-w-7xl px-4 py-3">
         <div
-          className={`flex flex-wrap items-center gap-8 border border-white/10 bg-black/20 px-4 py-2 text-white backdrop-blur transition sm:gap-10 ${
+          className={`flex flex-wrap items-center gap-8 border border-white/10 bg-black/20 px-4 py-2 text-white backdrop-blur-sm transition sm:gap-10 ${
             isMenuOpen ? "rounded-2xl" : "rounded-full"
           }`}
         >
@@ -66,7 +66,7 @@ export default function Header() {
               <div className="inline-flex items-center">
                 <Link
                   href="/products#led-products"
-                  className="inline-flex items-center gap-1 text-sm text-white/90 hover:text-white focus:outline-none"
+                  className="inline-flex items-center gap-1 text-sm text-white/90 hover:text-white focus:outline-hidden"
                 >
                   Product
                   <svg
@@ -90,7 +90,7 @@ export default function Header() {
                       : "pointer-events-none opacity-0"
                   }`}
                 >
-                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-black p-2 backdrop-blur">
+                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-black p-2 backdrop-blur-sm">
                     <Link
                       href="/products#led-products"
                       className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-white/90 hover:bg-white/10 hover:text-white"
@@ -151,7 +151,7 @@ export default function Header() {
           <div className="ml-auto flex items-center sm:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-white/90 hover:text-white focus:outline-none"
+              className="text-white/90 hover:text-white focus:outline-hidden"
               aria-label="Toggle menu"
             >
               {isMenuOpen ? (

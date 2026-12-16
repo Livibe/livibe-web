@@ -166,7 +166,7 @@ export default function HomeClient() {
                   Our Solutions
                 </motion.div>
                 <motion.div variants={fadeInUp}>
-                  <div className="mt-4 text-lg leading-relaxed text-white/90 drop-shadow-sm sm:text-xl">
+                  <div className="mt-4 text-lg leading-relaxed text-white/90 drop-shadow-xs sm:text-xl">
                     Livibe connects audiences to the show by bringing the
                     experience beyond the stage and into the crowd. We enable
                     audiences to feel, move, and connect together, creating
@@ -208,7 +208,7 @@ export default function HomeClient() {
           >
             <motion.div
               variants={fadeInUp}
-              className="group relative col-span-1 row-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:col-span-2 xl:min-h-[240px] xl:justify-between xl:p-6"
+              className="group relative col-span-1 row-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-4xl border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:col-span-2 xl:min-h-[240px] xl:justify-between xl:p-6"
             >
               <div
                 className="absolute inset-0 bg-cover bg-center"
@@ -233,30 +233,30 @@ export default function HomeClient() {
                   fill
                   src="/products/Wristband LED 8 LED.png"
                   alt="8 LED"
-                  className={`object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "8" ? "opacity-100" : "opacity-0"}`}
+                  className={`object-contain object-center transition-all duration-700 xl:object-bottom-right ${ledMode === "8" ? "opacity-100" : "opacity-0"}`}
                 />
                 <Image
                   fill
                   src="/products/Wristband LED 2 LED.png"
                   alt="2 LED"
-                  className={`object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "2" ? "opacity-100" : "opacity-0"}`}
+                  className={`object-contain object-center transition-all duration-700 xl:object-bottom-right ${ledMode === "2" ? "opacity-100" : "opacity-0"}`}
                 />
                 <Image
                   fill
                   src="/products/Venue.png"
                   alt="Venue"
-                  className={`lg:pr-16 object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "venue" ? "opacity-100" : "opacity-0"}`}
+                  className={`lg:pr-16 object-contain object-center transition-all duration-700 xl:object-bottom-right ${ledMode === "venue" ? "opacity-100" : "opacity-0"}`}
                 />
                 <Image
                   fill
                   src="/products/LED Stick.png"
                   alt="LED Stick"
-                  className={`object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "stick" ? "opacity-100" : "opacity-0"}`}
+                  className={`object-contain object-center transition-all duration-700 xl:object-bottom-right ${ledMode === "stick" ? "opacity-100" : "opacity-0"}`}
                 />
               </div>
 
               <div className="relative z-10 flex max-w-md flex-col p-6 xl:mt-auto xl:p-0">
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06B6D4]/30 via-[#3B82F6]/30 to-transparent blur-2xl filter" />
+                <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#06B6D4]/30 via-[#3B82F6]/30 to-transparent blur-2xl filter" />
 
                 <h3 className="text-3xl font-bold text-white md:text-4xl">
                   Livibe LED Devices
@@ -297,7 +297,7 @@ export default function HomeClient() {
 
             <motion.div
               variants={fadeInUp}
-              className="group relative col-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:row-span-2 xl:min-h-0 xl:justify-between xl:p-6"
+              className="group relative col-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-4xl border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:row-span-2 xl:min-h-0 xl:justify-between xl:p-6"
             >
               <div className="absolute left-6 top-6 z-20 flex items-start justify-between xl:relative xl:left-0 xl:top-0 xl:z-10">
                 <span className="text-sm font-medium text-[#3B82F6] opacity-50">
@@ -347,7 +347,7 @@ export default function HomeClient() {
 
             <motion.div
               variants={fadeInUp}
-              className="group relative col-span-1 row-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:col-span-2 xl:min-h-[240px] xl:justify-between xl:p-6"
+              className="group relative col-span-1 row-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-4xl border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:col-span-2 xl:min-h-[240px] xl:justify-between xl:p-6"
             >
               <div className="absolute left-6 top-6 z-20 flex items-start justify-between xl:relative xl:left-0 xl:top-0 xl:z-10">
                 <span className="text-sm font-medium text-[#00E0A0] opacity-50">
@@ -377,7 +377,7 @@ export default function HomeClient() {
               </div>
 
               <div className="relative z-10 flex h-full max-w-md flex-col justify-center p-6 xl:p-0">
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-green/30 via-brand-cyan/30 to-transparent blur-2xl filter" />
+                <div className="absolute inset-0 -z-10 bg-linear-to-r from-brand-green/30 via-brand-cyan/30 to-transparent blur-2xl filter" />
 
                 <h3 className="text-3xl font-bold text-white md:text-4xl">
                   Livibe Console
@@ -392,7 +392,7 @@ export default function HomeClient() {
           </motion.div>
 
           <motion.div variants={fadeInUp} className="mt-4">
-            <div className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01]">
+            <div className="group relative overflow-hidden rounded-4xl border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01]">
               <div
                 className="absolute inset-0 bg-cover bg-center"
                 style={
@@ -406,7 +406,7 @@ export default function HomeClient() {
               <div className="absolute inset-0 bg-black/70" />
               <div className="relative z-10 grid gap-8 p-6 sm:px-16 lg:grid-cols-12 lg:items-center">
                 <div className="relative lg:col-span-7">
-                  {/* <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#A86BFF]/35 via-[#FF4EB2]/25 to-[#FF6333]/20 blur-2xl filter" /> */}
+                  {/* <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#A86BFF]/35 via-[#FF4EB2]/25 to-[#FF6333]/20 blur-2xl filter" /> */}
                   <div className="absolute -left-10 top-10 -z-10 h-64 w-64 rounded-full opacity-70 blur-3xl" />
                   <div className="flex items-center gap-3">
                     <div className="rounded-full border border-white/15 bg-black/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white/80">
@@ -427,7 +427,7 @@ export default function HomeClient() {
                   <div className="mt-6">
                     <a
                       href="/products/Vibe-Detection-Front.png"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur transition-colors hover:bg-white/10"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-sm transition-colors hover:bg-white/10"
                     >
                       Explore Vibe Detection
                       <span className="text-white/50">→</span>
@@ -462,7 +462,7 @@ export default function HomeClient() {
                     fill
                     src="/products/Vibe-Detection-Front.png"
                     alt="Vibe Detection Wristband"
-                    className="relative z-10 object-contain object-right-bottom opacity-95"
+                    className="relative z-10 object-contain object-bottom-right opacity-95"
                   />
                 </div>
               </div>
@@ -527,7 +527,7 @@ export default function HomeClient() {
                 key={`${p.title}-${i}`}
                 className="group cursor-pointer"
               >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white/5">
+                <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-white/5">
                   <Image
                     fill
                     src={p.image}
@@ -573,7 +573,7 @@ export default function HomeClient() {
             </motion.div>
             <motion.div
               variants={fadeInUp}
-              className="mx-auto mt-6 max-w-xl text-lg text-white/90 drop-shadow-sm"
+              className="mx-auto mt-6 max-w-xl text-lg text-white/90 drop-shadow-xs"
             >
               Ready to transform your event? Send us your details and we’ll
               reach out to discuss how we can light up your next project.

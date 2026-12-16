@@ -1,31 +1,59 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-:root {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 5, 5, 5;
-  --background-end-rgb: 0, 0, 0;
+@utility container {
+  margin-inline: auto;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  font-family: var(--font-poppins), Arial, sans-serif;
-  background-color: transparent;
-  overflow-x: hidden;
+@theme inline {
+  --color-brand-blue: #776aff;
+  --color-brand-purple: #a500ff;
+  --color-brand-pink: #ce56cf;
+  --color-brand-yellow: #ce56cf;
+  --color-brand-cyan: #46c7de;
+  --color-brand-orange: #ff6033;
+  --color-brand-green: #21d285;
+  --color-brand-dark: #050505;
+
+  --font-sans: var(--next-font-poppins), Arial, sans-serif;
+  --font-taviraj: var(--next-font-taviraj), serif;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-cyan via-brand-purple to-brand-pink;
-  }
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
 
-  .will-change-transform {
-    will-change: transform;
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility text-gradient {
+  @apply bg-clip-text text-transparent bg-linear-to-r from-brand-cyan via-brand-purple to-brand-pink;
+}
+
+@utility will-change-transform {
+  will-change: transform;
+}
+
+@layer base {
+  body {
+    color: #fff;
+    font-family: var(--font-sans);
+    background-color: transparent;
+    overflow-x: hidden;
   }
 }
 

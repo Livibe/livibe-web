@@ -55,7 +55,7 @@ export default function EffectDotsPreview({ mode }) {
       zones.forEach((zone) => {
         if (zone.animationTimeout) {
           clearTimeout(zone.animationTimeout);
-          // eslint-disable-next-line no-param-reassign
+           
           zone.animationTimeout = null;
         }
         zone.classList.remove("fade-in");
@@ -68,7 +68,7 @@ export default function EffectDotsPreview({ mode }) {
     };
 
     const updateZoneColor = (zone, color) => {
-      // eslint-disable-next-line no-param-reassign
+       
       zone.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
     };
 
@@ -185,11 +185,11 @@ export default function EffectDotsPreview({ mode }) {
 
       const updateZoneColorWithWave = (zone, color, delay) => {
         setTimeout(() => {
-          // eslint-disable-next-line no-param-reassign
+           
           zone.style.transition = `background-color ${
             localFadeDuration / 1000
           }s ease-in-out`;
-          // eslint-disable-next-line no-param-reassign
+           
           zone.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
         }, delay);
       };
@@ -300,7 +300,7 @@ export default function EffectDotsPreview({ mode }) {
       ];
 
       zones.forEach((zone) => {
-        // eslint-disable-next-line no-param-reassign
+         
         zone.style.transition = "background-color 0.7s ease-in-out";
       });
 
@@ -348,7 +348,7 @@ export default function EffectDotsPreview({ mode }) {
         }
       });
       zones.forEach((zone) => {
-        // eslint-disable-next-line no-param-reassign
+         
         zone.style.transition = "background-color 0.6s ease-in-out";
       });
       let a = 0;

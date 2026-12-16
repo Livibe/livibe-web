@@ -6,7 +6,7 @@ import Header from "../components/Header";
 
 const poppins = Poppins({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-poppins",
+  variable: "--next-font-poppins",
   subsets: ["latin"],
   display: "swap",
   preload: true,
@@ -14,7 +14,7 @@ const poppins = Poppins({
 
 const taviraj = Taviraj({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-taviraj",
+  variable: "--next-font-taviraj",
   subsets: ["latin", "thai"],
   display: "swap",
   preload: true,

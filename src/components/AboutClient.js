@@ -112,7 +112,7 @@ export default function AboutClient() {
           </div>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/40 p-8 backdrop-blur lg:col-span-12 lg:p-12">
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/40 p-8 backdrop-blur-sm lg:col-span-12 lg:p-12">
               <div className="text-2xl font-semibold uppercase tracking-widest text-brand-cyan">
                 What We Do
               </div>
@@ -144,7 +144,7 @@ export default function AboutClient() {
                 {featuredTeam.map((member) => (
                   <div
                     key={member.name}
-                    className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/40 p-8 backdrop-blur"
+                    className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/40 p-8 backdrop-blur-sm"
                   >
                     <div
                       className="absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-40 blur-2xl"
@@ -189,7 +189,7 @@ export default function AboutClient() {
               </div>
 
               {/* <div className="lg:col-span-4">
-                <div className="rounded-[2.5rem] border border-white/10 bg-black/40 p-6 backdrop-blur sm:p-8">
+                <div className="rounded-[2.5rem] border border-white/10 bg-black/40 p-6 backdrop-blur-sm sm:p-8">
                   <div className="text-xs font-semibold uppercase tracking-widest text-white/60">
                     Our People
                   </div>
@@ -200,7 +200,7 @@ export default function AboutClient() {
                         className="flex items-start gap-4 rounded-2xl border border-white/10 bg-black/30 p-4"
                       >
                         <div
-                          className={`h-12 w-12 flex-none rounded-full bg-gradient-to-br ${member.accent} flex items-center justify-center text-sm font-semibold text-white`}
+                          className={`h-12 w-12 flex-none rounded-full bg-linear-to-br ${member.accent} flex items-center justify-center text-sm font-semibold text-white`}
                         >
                           {member.initials}
                         </div>
@@ -234,7 +234,7 @@ export default function AboutClient() {
               Our Company Locations
             </div> */}
 
-            <div className="mt-8 overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/40 p-6 backdrop-blur sm:p-8">
+            <div className="mt-8 overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/40 p-6 backdrop-blur-sm sm:p-8">
               <div className="relative h-[320px] w-full sm:h-[420px]">
                 <Image
                   fill

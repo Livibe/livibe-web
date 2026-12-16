@@ -4,13 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 import ContactModal from "@/components/ContactModal";
 import { localizeHref, stripLocale, useCopy, useLocale } from "@/i18n";
 
 const COPY = {
   en: {
-    nav: { "/products": "Products", "/effects": "Effects", "/projects": "Projects", "/about": "About" },
+    nav: {
+      "/products": "Products",
+      "/effects": "Effects",
+      "/projects": "Projects",
+      "/about": "About",
+    },
     menu: [
       { title: "LED Devices", text: "Wristband 2/8 LEDs, Stick, Venue" },
       { title: "Signal & Control", text: "Moving Head, Washer, Console" },
@@ -22,11 +32,25 @@ const COPY = {
     home: "Livibe home",
   },
   th: {
-    nav: { "/products": "สินค้า", "/effects": "เอฟเฟกต์", "/projects": "ผลงาน", "/about": "เกี่ยวกับเรา" },
+    nav: {
+      "/products": "สินค้า",
+      "/effects": "เอฟเฟกต์",
+      "/projects": "ผลงาน",
+      "/about": "เกี่ยวกับเรา",
+    },
     menu: [
-      { title: "อุปกรณ์ LED", text: "ริสแบนด์ 2 และ 8 LED, LED Stick และ LED Venue" },
-      { title: "ระบบสัญญาณและการควบคุม", text: "Moving Head, Washer และ Console" },
-      { title: "Vibe Detection", text: "วิเคราะห์การมีส่วนร่วมและการเคลื่อนไหวของผู้ชม" },
+      {
+        title: "อุปกรณ์ LED",
+        text: "ริสแบนด์ 2 และ 8 LED, LED Stick และ LED Venue",
+      },
+      {
+        title: "ระบบสัญญาณและการควบคุม",
+        text: "Moving Head, Washer และ Console",
+      },
+      {
+        title: "Vibe Detection",
+        text: "วิเคราะห์การมีส่วนร่วมและการเคลื่อนไหวของผู้ชม",
+      },
     ],
     contact: "ติดต่อเรา",
     isNew: "ใหม่",
@@ -64,7 +88,8 @@ export default function Header() {
     }
     setSolid(y > 24);
     if (dir === "down" && y > 150 && !menuOpen) setHidden(true);
-    else if (dir === "up" && (anchorY.current - y > 80 || y < 150)) setHidden(false);
+    else if (dir === "up" && (anchorY.current - y > 80 || y < 150))
+      setHidden(false);
   });
 
   const locale = useLocale();
@@ -87,7 +112,11 @@ export default function Header() {
         }`}
       >
         <nav className="mx-auto flex h-16 max-w-7xl items-center gap-10 px-6">
-          <Link href={to("/")} className="relative h-6 w-24 shrink-0 sm:h-7 sm:w-28" aria-label={t.home}>
+          <Link
+            href={to("/")}
+            className="relative h-6 w-24 shrink-0 sm:h-7 sm:w-28"
+            aria-label={t.home}
+          >
             <Image fill src="/logo/livibe-logo.svg" alt="Livibe" priority />
           </Link>
 
@@ -111,7 +140,7 @@ export default function Header() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.18 }}
-                        className="absolute -left-4 top-full w-72 pt-4"
+                        className="absolute top-full -left-4 w-72 pt-4"
                       >
                         <div className="border border-white/10 bg-black/95 p-2 backdrop-blur-md">
                           {PRODUCT_MENU.map((p, i) => (
@@ -123,18 +152,23 @@ export default function Header() {
                             >
                               <span
                                 className="mt-1.5 size-1.5 shrink-0 rotate-45"
-                                style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}` }}
+                                style={{
+                                  backgroundColor: p.color,
+                                  boxShadow: `0 0 8px ${p.color}`,
+                                }}
                               />
                               <span>
                                 <span className="flex items-center gap-2 text-sm text-white">
                                   {t.menu[i].title}
                                   {p.isNew && (
-                                    <span className="border border-white/20 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-white/70">
+                                    <span className="border border-white/20 px-1.5 py-px font-mono text-[9px] tracking-widest text-white/70 uppercase">
                                       {t.isNew}
                                     </span>
                                   )}
                                 </span>
-                                <span className="mt-0.5 block text-xs text-white/50">{t.menu[i].text}</span>
+                                <span className="mt-0.5 block text-xs text-white/50">
+                                  {t.menu[i].text}
+                                </span>
                               </span>
                             </Link>
                           ))}
@@ -152,7 +186,9 @@ export default function Header() {
           </div>
 
           <div className="ml-auto hidden items-center gap-6 md:flex">
-            <LangSwitch locale={locale} altHref={altHref} />
+            {SHOW_LANG_SWITCH && (
+              <LangSwitch locale={locale} altHref={altHref} />
+            )}
             <button
               onClick={() => setContactOpen(true)}
               className="rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition hover:bg-white/85"
@@ -162,7 +198,9 @@ export default function Header() {
           </div>
 
           <div className="ml-auto md:hidden">
-            <LangSwitch locale={locale} altHref={altHref} />
+            {SHOW_LANG_SWITCH && (
+              <LangSwitch locale={locale} altHref={altHref} />
+            )}
           </div>
           <button
             onClick={() => setMenuOpen((v) => !v)}
@@ -200,7 +238,9 @@ export default function Header() {
                     <span className="font-mono text-[10px] text-white/35">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className={`text-lg ${isActive(href) ? "text-white" : "text-white/75"}`}>
+                    <span
+                      className={`text-lg ${isActive(href) ? "text-white" : "text-white/75"}`}
+                    >
                       {t.nav[href]}
                     </span>
                   </Link>
@@ -210,9 +250,11 @@ export default function Header() {
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center gap-4 border-b border-white/10 py-4"
                 >
-                  <span className="font-mono text-[10px] text-white/35">05</span>
+                  <span className="font-mono text-[10px] text-white/35">
+                    05
+                  </span>
                   <span className="text-lg text-white/75">Vibe Detection</span>
-                  <span className="border border-white/20 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-white/70">
+                  <span className="border border-white/20 px-1.5 py-px font-mono text-[9px] tracking-widest text-white/70 uppercase">
                     {t.isNew}
                   </span>
                 </Link>
@@ -231,7 +273,10 @@ export default function Header() {
         </AnimatePresence>
       </motion.header>
 
-      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+      <ContactModal
+        isOpen={contactOpen}
+        onClose={() => setContactOpen(false)}
+      />
     </>
   );
 }
@@ -240,22 +285,28 @@ function NavLink({ href, active, children }) {
   return (
     <Link
       href={href}
-      className={`relative inline-flex items-center py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+      className={`relative inline-flex items-center py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-colors ${
         active ? "text-white" : "text-white/60 hover:text-white"
       }`}
     >
       {children}
       {active && (
-        <span className="absolute inset-x-0 -bottom-px h-px bg-brand-cyan shadow-[0_0_8px_#46C7DE]" />
+        <span className="bg-brand-cyan absolute inset-x-0 -bottom-px h-px shadow-[0_0_8px_#46C7DE]" />
       )}
     </Link>
   );
 }
 
+// The EN / TH switcher is hidden for now; the /th pages stay live.
+const SHOW_LANG_SWITCH = false;
+
 // EN / TH switch: links to the same page in the other language.
 function LangSwitch({ locale, altHref }) {
   return (
-    <div className="flex items-center font-mono text-[11px] tracking-[0.18em]" aria-label="Language">
+    <div
+      className="flex items-center font-mono text-[11px] tracking-[0.18em]"
+      aria-label="Language"
+    >
       {[
         ["en", "EN", "English"],
         ["th", "TH", "ภาษาไทย"],

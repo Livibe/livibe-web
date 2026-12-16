@@ -53,7 +53,7 @@ Organization: ${formData.organization}
 Note:
 ${formData.note}`;
 
-    const mailtoLink = `mailto:japan@livibe.co?cc=muan@livibe.co,kla@livibe.co&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoLink = `mailto:japan@livibe.co?cc=muan@livibe.co&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     
     window.location.href = mailtoLink;
     

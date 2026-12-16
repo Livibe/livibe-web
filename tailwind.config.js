@@ -10,6 +10,16 @@ module.exports = {
       center: true,
     },
     extend: {
+      colors: {
+        'brand-blue': '#776AFF',
+        'brand-purple': '#A500FF',
+        'brand-pink': '#CE56CF',
+        'brand-yellow': '#CE56CF',
+        'brand-cyan': '#46C7DE',
+        'brand-orange': '#FF6033',
+        'brand-green': '#21D285',
+        'brand-dark': '#050505',
+      },
       fontFamily: {
         sans: ['var(--font-poppins)', 'Arial', 'sans-serif'],
         taviraj: ['var(--font-taviraj)', 'serif'],

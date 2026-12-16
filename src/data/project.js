@@ -1,5 +1,29 @@
 export const project = [
   {
+    title: "ANDA SEA DAY From Dawn to Moonlight",
+    client: "Birthday",
+    description: "ANDA SEA DAY From Dawn to Moonlight",
+    url: "#",
+    date: "23 May 2026",
+    image: "/projects/andaseaday.jpeg",
+  },
+  {
+    title: "Sliding Doors Brewing",
+    client: "Bar",
+    description: "Mini Concert lighting.",
+    url: "#",
+    date: "18 April 2026",
+    image: "/projects/slidingdoors.jpg",
+  },
+  {
+    title: "Merry Go Around\n(Mini Concert)",
+    client: "Studio",
+    description: "Mini Concert lighting.",
+    url: "#",
+    date: "8 Mar 2026",
+    image: "/projects/livehouse-mini-concert.jpg",
+  },
+  {
     title: "Sangjan Ekkamai-Ramintra\n(40UP Concert)",
     client: "Sangjan",
     description: "Concert lighting.",

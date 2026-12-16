@@ -1,23 +1,33 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import ContactForm from "@/components/ContactForm";
+import AnimatedBackground from "@/components/AnimatedBackground";
+import Footer from "@/components/Footer";
 import { project } from "@/data/project";
 
 export default function HomeClient() {
-  const rootRef = useRef(null);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [ledMode, setLedMode] = useState("2");
   const [txMode, setTxMode] = useState("Broadcaster");
   const [consoleMode, setConsoleMode] = useState("Simulator");
   const [simImageIndex, setSimImageIndex] = useState(0);
 
   useEffect(() => {
-    let timeoutId;
+    const checkDesktop = () => {
+      setIsDesktop(window.innerWidth >= 768);
+    };
 
+    checkDesktop();
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
+  }, []);
+
+  // Auto-rotation logic
+  useEffect(() => {
+    let timeoutId;
     if (consoleMode === "GrandMA") {
       timeoutId = setTimeout(() => {
         setConsoleMode("Simulator");
@@ -33,61 +43,16 @@ export default function HomeClient() {
         }
       }, 4000);
     }
-
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
+    return () => clearTimeout(timeoutId);
   }, [consoleMode, simImageIndex]);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const ctx = gsap.context(() => {
-      gsap.from(".js-hero", {
-        y: 18,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: "power3.out",
-      });
-
-      gsap.utils.toArray(".js-section").forEach((section) => {
-        const targets = section.querySelectorAll(".js-reveal");
-        if (!targets.length) return;
-
-        gsap.from(targets, {
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-          },
-          y: 18,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-        });
-      });
-
-      gsap.utils.toArray(".js-orb").forEach((orb, index) => {
-        gsap.to(orb, {
-          x: index % 2 === 0 ? 18 : -14,
-          y: index % 3 === 0 ? 22 : -18,
-          duration: 6 + index * 0.8,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-        });
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => {
+    const ledModeList = ["2", "8", "venue", "stick"];
     const timeoutId = setTimeout(() => {
-      setLedMode((prev) => (prev === "2" ? "8" : "2"));
+      const currentIndex = ledModeList.indexOf(ledMode);
+      const nextIndex = (currentIndex + 1) % ledModeList.length;
+      setLedMode(ledModeList[nextIndex]);
     }, 5000);
-
     return () => clearTimeout(timeoutId);
   }, [ledMode]);
 
@@ -95,264 +60,532 @@ export default function HomeClient() {
     const timeoutId = setTimeout(() => {
       setTxMode((prev) => (prev === "Broadcaster" ? "MH" : "Broadcaster"));
     }, 5000);
-
     return () => clearTimeout(timeoutId);
   }, [txMode]);
 
+  const fadeInUp = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.8, ease: "easeOut" },
+    },
+  };
+
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 60 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut",
+        staggerChildren: 0.2,
+      },
+    },
+  };
+
+  const staggerContainer = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.3,
+      },
+    },
+  };
+
+  const solutionBoxBackgroundImages = {
+    ledDevices: "/assets/audient_wristband_8_LEDs.jpg",
+    vibeDetection: "/assets/vibedetection.png",
+  };
+
   return (
-    <main
-      ref={rootRef}
-      className="relative flex flex-col gap-y-16 overflow-hidden"
-    >
-      <section className="container relative scroll-mt-24 px-6 pb-16 pt-10 sm:px-12 sm:pb-24 md:px-12">
-        <div className="mx-auto max-w-6xl">
-          <div className="js-hero font-taviraj text-5xl leading-tight text-white sm:text-7xl">
-            Ignite the crowd <br />
-            Light up moments
-          </div>
+    <main className="w-full">
+      <AnimatedBackground />
+      <div className="relative z-10">
+        {/* --- HERO SECTION --- */}
+        <section className="container relative flex flex-col justify-center px-6 pt-20 sm:px-12 md:h-[70vh] md:pt-0">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+            className="mx-auto mt-8 max-w-5xl text-center md:mt-24"
+          >
+            <motion.div
+              variants={fadeInUp}
+              className="font-taviraj text-4xl font-medium leading-[1.1] tracking-tight text-white sm:text-8xl"
+            >
+              Ignite the crowd <br />
+              <span className="text-white">Light up moments</span>
+            </motion.div>
+            <motion.div
+              variants={fadeInUp}
+              className="max-w-1xl mx-auto mt-6 text-balance text-lg text-white/90 drop-shadow-md sm:text-xl"
+            >
+              We shape the future of live event experiences through synchronized
+              LED wristband technology — connecting every audience member to the
+              heartbeat of the show. <br />
+              <br />
+              Transform your concert, festival, or event into an immersive
+              journey of light with our LED wristband systems
+            </motion.div>
+            <motion.div
+              variants={fadeInUp}
+              className="mt-12 flex justify-center"
+            >
+              {/* <a href="/products" className="group relative flex items-center gap-3 rounded-full border border-white/10 bg-white/5 pl-8 pr-2 py-2 text-sm font-medium text-white transition-all backdrop-blur-md hover:bg-white/10 hover:scale-105">
+                 <span>View Product</span>
+                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 group-hover:rotate-45">
+                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                     <path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                   </svg>
+                 </div>
+               </a> */}
+            </motion.div>
+          </motion.div>
+        </section>
 
-          <div className="js-reveal mt-4 max-w-4xl text-base text-white/70 sm:text-lg">
-            <br />
-            We shape the future of event experiences and engagement by
-            connecting the audience <br /> with the heartbeat of the show
-            through our immersive LED technology
-            <br />
-            <br />
-            Turn your event into an interactive journey of light
-          </div>
-        </div>
-
-        <section
+        {/* --- SERVICES / SOLUTION SECTION --- */}
+        <motion.section
           id="solution"
-          className="js-section mt-16 scroll-mt-24 px-6 sm:px-12 md:px-12"
+          className="container mx-auto flex flex-col justify-center px-6 pt-4 sm:px-12 md:py-10"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          variants={sectionVariants}
         >
-          <div className="mx-auto max-w-6xl">
-            <div className="js-reveal text-3xl text-white sm:text-5xl">
-              Our Solution
-            </div>
-            <div className="mx-auto mt-6 max-w-6xl">
-              <div className="js-reveal max-w-4xl text-base leading-relaxed text-white/80 sm:text-lg">
-                Livibe connects audiences to the show by bringing the experience
-                beyond the stage and into the crowd. We enable audiences to
-                feel, move, and connect together, creating immersive and
-                memorable moments
+          <motion.div variants={staggerContainer} className="mb-12">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-3xl">
+                <motion.div
+                  variants={fadeInUp}
+                  className="font-taviraj text-3xl font-medium text-white sm:text-5xl"
+                >
+                  Our Solutions
+                </motion.div>
+                <motion.div variants={fadeInUp}>
+                  <div className="mt-4 text-lg leading-relaxed text-white/90 drop-shadow-sm sm:text-xl">
+                    Livibe connects audiences to the show by bringing the
+                    experience beyond the stage and into the crowd. We enable
+                    audiences to feel, move, and connect together, creating
+                    immersive and memorable moments
+                  </div>
+                </motion.div>
               </div>
+              <motion.div variants={fadeInUp} className="shrink-0">
+                <a
+                  href="/products"
+                  className="group relative flex items-center gap-3 rounded-full border border-white/10 bg-white/5 py-2 pl-6 pr-2 text-sm font-medium text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/10"
+                >
+                  <span>View Product</span>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 group-hover:rotate-45">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M1 13L13 1M13 1H5M13 1V9"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                </a>
+              </motion.div>
             </div>
-            <div className="js-reveal mt-3 max-w-3xl text-base text-white/70 sm:text-lg"></div>
+          </motion.div>
 
-            <div className="mt-8 grid min-h-[85vh] grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-              <div className="js-reveal relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-black via-[#050816] to-black shadow-2xl">
-                <div className="pointer-events-none absolute inset-0">
-                  <div className="orb-soft absolute -left-16 -top-20 h-40 w-40 rounded-full bg-[#F96443] opacity-40 blur-3xl" />
-                  <div className="orb-soft absolute right-0 top-6 h-48 w-48 rounded-full bg-[#FB3E60] opacity-35 blur-3xl" />
-                  <div className="orb-soft absolute bottom-0 left-8 h-40 w-40 rounded-full bg-[#4F9DFF] opacity-30 blur-3xl" />
-                </div>
+          <motion.div
+            variants={staggerContainer}
+            className="grid h-auto gap-4 xl:h-[500px] xl:grid-cols-3 xl:grid-rows-2"
+          >
+            <motion.div
+              variants={fadeInUp}
+              className="group relative col-span-1 row-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:col-span-2 xl:min-h-[240px] xl:justify-between xl:p-6"
+            >
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={
+                  solutionBoxBackgroundImages.ledDevices
+                    ? {
+                        backgroundImage: `url(${solutionBoxBackgroundImages.ledDevices})`,
+                      }
+                    : undefined
+                }
+              />
+              <div className="absolute inset-0 bg-black/40" />
+
+              <div className="absolute left-6 top-6 z-20 flex items-start justify-between xl:relative xl:left-0 xl:top-0 xl:z-10">
+                <span className="text-sm font-medium text-[#06B6D4] opacity-50">
+                  01
+                </span>
+              </div>
+
+              <div className="pointer-events-none relative h-[240px] w-full shrink-0 xl:absolute xl:bottom-0 xl:right-0 xl:h-full xl:w-full">
                 <Image
                   fill
                   src="/products/Wristband LED 8 LED.png"
-                  alt="Livibe LED Devices"
-                  className={`object-contain transition-all duration-500 ${ledMode === "8" ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
-                  quality={100}
-                  priority
+                  alt="8 LED"
+                  className={`object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "8" ? "opacity-100" : "opacity-0"}`}
                 />
                 <Image
                   fill
                   src="/products/Wristband LED 2 LED.png"
-                  alt="Livibe LED Devices"
-                  className={`object-contain transition-all duration-500 ${ledMode === "2" ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
-                  quality={100}
-                  priority
+                  alt="2 LED"
+                  className={`object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "2" ? "opacity-100" : "opacity-0"}`}
                 />
-                <div className="absolute inset-0 flex flex-col justify-between p-4">
-                  <div className="text-base text-white sm:text-lg">
-                    Livibe LED Devices
-                  </div>
-                  <div>
-                    <div className="flex gap-2">
-                      <button
-                        className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest transition-all duration-300 ${ledMode === "2" ? "border-white bg-white text-black" : "border-white/40 bg-white/5 text-white"}`}
-                        onClick={() => setLedMode("2")}
-                      >
-                        2 LED
-                      </button>
-                      <button
-                        className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest transition-all duration-300 ${ledMode === "8" ? "border-white bg-white text-black" : "border-white/40 bg-white/5 text-white"}`}
-                        onClick={() => setLedMode("8")}
-                      >
-                        8 LED
-                      </button>
-                    </div>
-                    <div className="mt-3 text-sm text-white/80">
-                      Immersive LED wristband with millions of colors and
-                      dynamic effects, light and color that dances on your wrist
-                    </div>
-                  </div>
-                </div>
+                <Image
+                  fill
+                  src="/products/Venue.png"
+                  alt="Venue"
+                  className={`lg:pr-16 object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "venue" ? "opacity-100" : "opacity-0"}`}
+                />
+                <Image
+                  fill
+                  src="/products/LED Stick.png"
+                  alt="LED Stick"
+                  className={`object-contain object-center transition-all duration-700 xl:object-right-bottom ${ledMode === "stick" ? "opacity-100" : "opacity-0"}`}
+                />
               </div>
 
-              <div className="grid h-full grid-rows-6 gap-6">
-                <div className="js-reveal relative row-span-4 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-black via-[#050816] to-black shadow-2xl">
-                  <div className="pointer-events-none absolute inset-0">
-                    <div className="orb-soft absolute -right-20 -top-12 h-44 w-44 rounded-full bg-[#4F9DFF] opacity-40 blur-3xl" />
-                    <div className="orb-soft absolute bottom-0 left-4 h-36 w-36 rounded-full bg-[#6B5BFF] opacity-35 blur-3xl" />
+              <div className="relative z-10 flex max-w-md flex-col p-6 xl:mt-auto xl:p-0">
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06B6D4]/30 via-[#3B82F6]/30 to-transparent blur-2xl filter" />
+
+                <h3 className="text-3xl font-bold text-white md:text-4xl">
+                  Livibe LED Devices
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/60">
+                  Immersive LED Devices with millions of colors and dynamic
+                  effects, light and color that dances on your wrist
+                </p>
+
+                <div className="mt-6 flex gap-2">
+                  <button
+                    onClick={() => setLedMode("2")}
+                    className={`rounded-full border px-3 py-1 text-[10px] uppercase ${ledMode === "2" ? "border-brand-cyan text-brand-cyan" : "border-white/10 text-white/30"}`}
+                  >
+                    2 LEDs
+                  </button>
+                  <button
+                    onClick={() => setLedMode("8")}
+                    className={`rounded-full border px-3 py-1 text-[10px] uppercase ${ledMode === "8" ? "border-brand-cyan text-brand-cyan" : "border-white/10 text-white/30"}`}
+                  >
+                    8 LEDs
+                  </button>
+                  <button
+                    onClick={() => setLedMode("venue")}
+                    className={`rounded-full border px-3 py-1 text-[10px] uppercase ${ledMode === "venue" ? "border-brand-cyan text-brand-cyan" : "border-white/10 text-white/30"}`}
+                  >
+                    LED Venue
+                  </button>
+                  <button
+                    onClick={() => setLedMode("stick")}
+                    className={`rounded-full border px-3 py-1 text-[10px] uppercase ${ledMode === "stick" ? "border-brand-cyan text-brand-cyan" : "border-white/10 text-white/30"}`}
+                  >
+                    LED Stick
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={fadeInUp}
+              className="group relative col-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:row-span-2 xl:min-h-0 xl:justify-between xl:p-6"
+            >
+              <div className="absolute left-6 top-6 z-20 flex items-start justify-between xl:relative xl:left-0 xl:top-0 xl:z-10">
+                <span className="text-sm font-medium text-[#3B82F6] opacity-50">
+                  02
+                </span>
+              </div>
+
+              <div className="relative h-[240px] w-full shrink-0 xl:absolute xl:inset-0 xl:h-full xl:w-full">
+                <Image
+                  fill
+                  src="/products/Broadcaster.png"
+                  alt="Broadcaster"
+                  className={`object-cover object-center transition-all duration-700 ${txMode === "Broadcaster" ? "opacity-100" : "opacity-0"}`}
+                />
+                <Image
+                  fill
+                  src="/products/Movinghead.png"
+                  alt="Moving Head"
+                  className={`object-cover object-center transition-all duration-700 ${txMode === "MH" ? "opacity-100" : "opacity-0"}`}
+                />
+              </div>
+
+              <div className="relative z-10 flex flex-col p-6 xl:mt-auto xl:p-0">
+                <h3 className="text-2xl font-bold text-white md:text-3xl">
+                  Livibe Signal Beam
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/60">
+                  Our infrared moving head and transmitter beam out the IR wave
+                  to communicate and control wristbands
+                </p>
+                <div className="mt-6 flex gap-2">
+                  <button
+                    onClick={() => setTxMode("Broadcaster")}
+                    className={`rounded-full border px-3 py-1 text-[10px] uppercase ${txMode === "Broadcaster" ? "border-brand-blue text-brand-blue" : "border-white/10 text-white/30"}`}
+                  >
+                    Base
+                  </button>
+                  <button
+                    onClick={() => setTxMode("MH")}
+                    className={`rounded-full border px-3 py-1 text-[10px] uppercase ${txMode === "MH" ? "border-brand-blue text-brand-blue" : "border-white/10 text-white/30"}`}
+                  >
+                    Moving
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={fadeInUp}
+              className="group relative col-span-1 row-span-1 flex min-h-[400px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01] xl:col-span-2 xl:min-h-[240px] xl:justify-between xl:p-6"
+            >
+              <div className="absolute left-6 top-6 z-20 flex items-start justify-between xl:relative xl:left-0 xl:top-0 xl:z-10">
+                <span className="text-sm font-medium text-[#00E0A0] opacity-50">
+                  03
+                </span>
+              </div>
+
+              <div className="pointer-events-none relative h-[240px] w-full shrink-0 xl:absolute xl:left-0 xl:top-0 xl:h-full xl:w-full">
+                <Image
+                  fill
+                  src="/products/Simulator_1.png"
+                  alt="Sim 1"
+                  className={`object-contain object-center transition-all duration-700 xl:object-right ${consoleMode === "Simulator" && simImageIndex === 0 ? "opacity-100" : "opacity-0"}`}
+                />
+                <Image
+                  fill
+                  src="/products/Simulator_2.png"
+                  alt="Sim 2"
+                  className={`object-contain object-center transition-all duration-700 xl:object-right ${consoleMode === "Simulator" && simImageIndex === 1 ? "opacity-100" : "opacity-0"}`}
+                />
+                <Image
+                  fill
+                  src="/products/GrandMA.jpg"
+                  alt="GrandMA"
+                  className={`object-contain object-center transition-all duration-700 xl:object-right ${consoleMode === "GrandMA" ? "opacity-100" : "opacity-0"}`}
+                />
+              </div>
+
+              <div className="relative z-10 flex h-full max-w-md flex-col justify-center p-6 xl:p-0">
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-green/30 via-brand-cyan/30 to-transparent blur-2xl filter" />
+
+                <h3 className="text-3xl font-bold text-white md:text-4xl">
+                  Livibe Console
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/60">
+                  Allows lighting designers to simply create and manage effects.
+                  Fully compatible with GrandMA for a seamless lighting
+                  workflow.
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          <motion.div variants={fadeInUp} className="mt-4">
+            <div className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-black p-0 transition-transform hover:scale-[1.01]">
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={
+                  solutionBoxBackgroundImages.vibeDetection
+                    ? {
+                        backgroundImage: `url(${solutionBoxBackgroundImages.vibeDetection})`,
+                      }
+                    : undefined
+                }
+              />
+              <div className="absolute inset-0 bg-black/70" />
+              <div className="relative z-10 grid gap-8 p-6 sm:px-16 lg:grid-cols-12 lg:items-center">
+                <div className="relative lg:col-span-7">
+                  {/* <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#A86BFF]/35 via-[#FF4EB2]/25 to-[#FF6333]/20 blur-2xl filter" /> */}
+                  <div className="absolute -left-10 top-10 -z-10 h-64 w-64 rounded-full opacity-70 blur-3xl" />
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-full border border-white/15 bg-black/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white/80">
+                      New
+                    </div>
+                    <div className="text-xs font-medium uppercase tracking-widest text-brand-pink/90">
+                      Vibe Detection
+                    </div>
                   </div>
-                  <Image
-                    fill
-                    src="/products/Broadcaster.png"
-                    alt="Livibe Broadcaster"
-                    className={`object-cover transition-all duration-500 ${
-                      txMode === "Broadcaster" ? "opacity-100" : "opacity-0"
-                    }`}
-                    quality={100}
-                  />
-                  <Image
-                    fill
-                    src="/products/Movinghead.png"
-                    alt="Livibe Moving Head"
-                    className={`object-cover transition-all duration-500 ${
-                      txMode === "MH" ? "opacity-100" : "opacity-0"
-                    }`}
-                    quality={100}
-                  />
-                  <div className="absolute inset-0 flex flex-col justify-between p-4">
-                    <div className="text-base text-white sm:text-lg">
-                      Livibe Signal Beam
-                    </div>
-                    <div>
-                      <div className="flex gap-2">
-                        <button
-                          className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest transition-all duration-300 ${txMode === "Broadcaster" ? "border-white bg-white text-black" : "border-white/40 bg-white/5 text-white"}`}
-                          onClick={() => setTxMode("Broadcaster")}
-                        >
-                          Broadcaster
-                        </button>
-                        <button
-                          className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest transition-all duration-300 ${txMode === "MH" ? "border-white bg-white text-black" : "border-white/40 bg-white/5 text-white"}`}
-                          onClick={() => setTxMode("MH")}
-                        >
-                          Moving Head
-                        </button>
-                      </div>
-                      <div className="mt-3 text-sm text-white/80">
-                        Our infrared moving head and transmitter beam out the IR
-                        wave to communicate and control wristbands
-                      </div>
-                    </div>
+                  <div className="mt-4 text-3xl font-bold text-white md:text-4xl">
+                    Vibe Detection Wristband
+                  </div>
+                  <div className="mt-2 text-sm leading-relaxed text-white/60">
+                    A new product line that captures audience vibe and movement
+                    signals <br /> enabling next-level interaction and real-time
+                    insights during live events.
+                  </div>
+                  <div className="mt-6">
+                    <a
+                      href="/products/Vibe-Detection-Front.png"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur transition-colors hover:bg-white/10"
+                    >
+                      Explore Vibe Detection
+                      <span className="text-white/50">→</span>
+                    </a>
                   </div>
                 </div>
-
-                <div className="js-reveal relative row-span-2 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-black via-[#050816] to-black shadow-2xl">
-                  <div className="pointer-events-none absolute inset-0">
-                    <div className="orb-soft absolute -bottom-8 -left-10 h-40 w-40 rounded-full bg-[#FFD84A] opacity-40 blur-3xl" />
-                    <div className="orb-soft absolute right-0 top-0 h-32 w-32 rounded-full bg-[#F96443] opacity-35 blur-3xl" />
+                <div className="pointer-events-none relative h-[260px] w-[90%] lg:col-span-5 lg:h-[360px]">
+                  <div className="absolute inset-0 z-0 rounded-xl">
+                    <div
+                      className="absolute -right-10 -top-12 h-64 w-64 rounded-full opacity-70 blur-3xl"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 35% 35%, rgba(168, 107, 255, 0.95) 0%, rgba(168, 107, 255, 0.28) 52%, rgba(168, 107, 255, 0) 76%)",
+                      }}
+                    />
+                    <div
+                      className="absolute -right-8 top-10 h-64 w-64 rounded-full opacity-60 blur-3xl"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 40% 40%, rgba(255, 78, 178, 0.9) 0%, rgba(255, 78, 178, 0.22) 55%, rgba(255, 78, 178, 0) 78%)",
+                      }}
+                    />
+                    <div
+                      className="absolute -bottom-12 right-0 h-80 w-80 rounded-full opacity-70 blur-3xl"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 45% 45%, rgba(255, 99, 51, 0.9) 0%, rgba(255, 99, 51, 0.68) 55%, rgba(255, 99, 51, 0) 78%)",
+                      }}
+                    />
                   </div>
                   <Image
                     fill
-                    src="/products/Simulator_1.png"
-                    alt="Effect Simulator view 1"
-                    className={`object-cover transition-all duration-500 ${
-                      consoleMode === "Simulator" && simImageIndex === 0
-                        ? "opacity-100"
-                        : "opacity-0"
-                    }`}
+                    src="/products/Vibe-Detection-Front.png"
+                    alt="Vibe Detection Wristband"
+                    className="relative z-10 object-contain object-right-bottom opacity-95"
                   />
-                  <Image
-                    fill
-                    src="/products/Simulator_2.png"
-                    alt="Effect Simulator view 2"
-                    className={`object-cover transition-all duration-500 ${
-                      consoleMode === "Simulator" && simImageIndex === 1
-                        ? "opacity-100"
-                        : "opacity-0"
-                    }`}
-                  />
-                  <Image
-                    fill
-                    src="/products/GrandMA.jpg"
-                    alt="GrandMA console"
-                    className={`object-cover transition-all duration-500 ${
-                      consoleMode === "GrandMA" ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                  <div className="absolute inset-0 flex flex-col justify-between p-4">
-                    <div className="text-base text-white sm:text-lg">
-                      Livibe Console
-                    </div>
-                    <div>
-                      <div className="mt-3 text-sm text-white/80">
-                        Allows lighting designers to simply create and manage
-                        effects. Fully compatible with GrandMA for a seamless
-                        lighting workflow.
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </motion.div>
+        </motion.section>
 
-        <section id="video" className="js-section mt-16 scroll-mt-24">
-          <div className="js-reveal relative left-1/2 w-screen -translate-x-1/2">
-            <div className="relative aspect-video overflow-hidden">
+        {/* --- PROJECTS SECTION --- */}
+        <motion.section
+          id="cases"
+          className="container mx-auto flex flex-col justify-center px-6 pt-12 sm:px-12 md:py-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          variants={sectionVariants}
+        >
+          <motion.div variants={staggerContainer} className="mb-12 pt-8">
+            <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <motion.h2
+                  variants={fadeInUp}
+                  className="font-taviraj text-3xl font-medium text-white sm:text-5xl"
+                >
+                  Our Projects
+                </motion.h2>
+              </div>
+              {/* <motion.div variants={fadeInUp}>
+               <a href="/cases" className="group flex items-center gap-2 text-sm font-medium text-white/60 transition-colors hover:text-white">
+                 <span>View All Projects</span>
+                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+               </a>
+             </motion.div> */}
+            </div>
+          </motion.div>
+
+          {/* Video Showcase Moved Here */}
+          <motion.div
+            variants={fadeInUp}
+            className="mb-16 overflow-hidden rounded-3xl border border-white/10 bg-black/20"
+          >
+            <div className="aspect-video w-full">
               <video
                 className="h-full w-full object-cover"
                 src="/showcase.mp4"
+                poster="/showcase-poster.jpg"
+                preload="metadata"
                 muted
                 loop
                 autoPlay
                 playsInline
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/40" />
             </div>
-          </div>
-        </section>
-      </section>
+          </motion.div>
 
-      <div className="relative w-full bg-gradient-to-b from-transparent to-white/5 pb-24 pt-16">
-        <section className="container mx-auto px-6 sm:px-12 md:px-12">
-          <section
-            id="cases"
-            className="js-section mx-auto max-w-6xl scroll-mt-24"
+          <motion.div
+            variants={staggerContainer}
+            className="grid grid-cols-2 gap-4 md:gap-8 lg:grid-cols-3"
           >
-            <div className="js-reveal">
-              <div className="text-3xl text-white sm:text-5xl">Projects</div>
-              <div className="mt-2 max-w-3xl text-base text-white/70 sm:text-lg">
-                A glimpse of installations and performances we light up
-              </div>
-            </div>
-            <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-3">
-              {project.slice(0, 3).map((p) => (
-                <div key={`${p.title}-${p.date}`} className="js-reveal group">
-                  <div className="relative aspect-video overflow-hidden rounded-2xl bg-black/40">
-                    <Image
-                      fill
-                      src={p.image}
-                      alt={p.title}
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+            {project.slice(0, 10).map((p, i) => (
+              <motion.div
+                variants={fadeInUp}
+                key={`${p.title}-${i}`}
+                className="group cursor-pointer"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white/5">
+                  <Image
+                    fill
+                    src={p.image}
+                    alt={p.title}
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+                </div>
+                <div className="mt-3 sm:mt-6">
+                  <div className="truncate text-sm font-medium text-white transition-colors group-hover:text-brand-cyan sm:text-xl">
+                    {p.title}
                   </div>
-                  <div className="mt-4">
-                    <div className="whitespace-pre-line text-lg font-semibold text-white">
-                      {p.title}
-                    </div>
-                    <div className="mt-1 text-sm text-white/70">{p.date}</div>
+                  <div className="mt-1 text-xs text-white/70 sm:text-sm">
+                    {p.date}
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
+              </motion.div>
+            ))}
+          </motion.div>
+        </motion.section>
 
-          <section className="js-section mx-auto mt-16 max-w-xl">
-            <div className="js-reveal text-3xl text-white sm:text-5xl">
-              Contact us
-            </div>
-            <div className="js-reveal mt-2 text-base text-white/70 sm:text-lg">
-              Send us your details and we’ll reach out.
-            </div>
-            <ContactForm />
-          </section>
-        </section>
+        {/* --- CONTACT SECTION --- */}
+        <motion.section
+          id="contact"
+          className="container mx-auto flex max-w-4xl flex-col justify-center px-6 py-16 sm:px-12 md:py-20"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          variants={sectionVariants}
+        >
+          <motion.div variants={staggerContainer} className="pt-16 text-center">
+            <motion.div
+              variants={fadeInUp}
+              className="text-sm font-semibold uppercase tracking-widest text-brand-orange"
+            >
+              Contact Us
+            </motion.div>
+            <motion.div
+              variants={fadeInUp}
+              className="font-taviraj text-3xl font-medium text-white sm:text-5xl"
+            >
+              Let&apos;s create magic
+            </motion.div>
+            <motion.div
+              variants={fadeInUp}
+              className="mx-auto mt-6 max-w-xl text-lg text-white/90 drop-shadow-sm"
+            >
+              Ready to transform your event? Send us your details and we’ll
+              reach out to discuss how we can light up your next project.
+            </motion.div>
+            <motion.div variants={fadeInUp} className="mt-12 text-left">
+              <ContactForm />
+            </motion.div>
+          </motion.div>
+        </motion.section>
+        <div className="">
+          <Footer />
+        </div>
       </div>
     </main>
   );

@@ -1,208 +1,117 @@
-"use client";
+import ProductsClient from "@/components/ProductsClient";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import AnimatedBackground from "@/components/AnimatedBackground";
+export const metadata = {
+  title: "Products – LED Wristbands, LED Stick & Venue Lighting",
+  description:
+    "Explore Livibe's LED wristband (2 LED & 8 LED), LED Stick, and LED Venue systems. Synchronized concert lighting products that turn audiences into part of the show.",
+  keywords: [
+    "LED wristband",
+    "LED wristband 8 LED",
+    "LED stick concert",
+    "concert wristband",
+    "LED venue lighting",
+    "synchronized LED wristband",
+    "infrared wristband",
+    "infrared lighting technology",
+    "infrared LED technology",
+    "lighting innovation",
+    "concert wristband rental",
+    "audience LED wristband",
+    "light up wristband concert",
+    "immersive experience technology",
+  ],
+  openGraph: {
+    title: "Livibe Products – LED Wristbands & Concert Lighting Systems",
+    description:
+      "LED wristband (2 & 8 LED), LED Stick, LED Venue — synchronized crowd lighting products for concerts and live events.",
+    url: "https://www.livibe.co/products",
+  },
+};
+
+const productJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Livibe LED Wristband Products",
+  description: "Synchronized LED wristband systems and concert lighting products by Livibe",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      item: {
+        "@type": "Product",
+        name: "Livibe LED Wristband 2 LED",
+        description:
+          "Synchronized LED wristband with 2 LEDs for concerts and live events. Ignite the crowd with immersive light effects.",
+        brand: { "@type": "Brand", name: "Livibe" },
+        url: "https://www.livibe.co/products",
+        image: "https://www.livibe.co/products/Wristband LED 2 LED.png",
+      },
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      item: {
+        "@type": "Product",
+        name: "Livibe LED Wristband 8 LED",
+        description:
+          "Ultra-bright LED wristband with 8 LEDs for maximum crowd impact at concerts and immersive live events.",
+        brand: { "@type": "Brand", name: "Livibe" },
+        url: "https://www.livibe.co/products",
+        image: "https://www.livibe.co/products/Wristband LED 8 LED.png",
+      },
+    },
+    {
+      "@type": "ListItem",
+      position: 3,
+      item: {
+        "@type": "Product",
+        name: "Livibe LED Stick",
+        description:
+          "Handheld LED stick for concert audiences. High-visibility synchronized light effects for interactive live shows.",
+        brand: { "@type": "Brand", name: "Livibe" },
+        url: "https://www.livibe.co/products",
+      },
+    },
+    {
+      "@type": "ListItem",
+      position: 4,
+      item: {
+        "@type": "Product",
+        name: "Livibe LED Venue",
+        description:
+          "Venue-wide synchronized lighting system for fully immersive concert and live event experiences.",
+        brand: { "@type": "Brand", name: "Livibe" },
+        url: "https://www.livibe.co/products",
+      },
+    },
+  ],
+};
 
 export default function ProductsPage() {
-  const rootRef = useRef(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const ctx = gsap.context(() => {
-      // Hero section animation
-      gsap.from(".js-hero-title", {
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-      gsap.from(".js-hero-desc", {
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        delay: 0.1,
-        ease: "power3.out",
-      });
-
-      // Product cards animation
-      gsap.utils.toArray(".js-product-card").forEach((card, index) => {
-        const isEven = index % 2 === 0;
-        const image = card.querySelector(".js-product-image");
-
-        // Card slide animation
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: "top 85%",
-          },
-          x: isEven ? -50 : 50, // Left to center (odd index visually), Right to center (even index visually) logic handled by isEven
-          opacity: 0,
-          duration: 1.0,
-          ease: "power3.out",
-        });
-
-        // Image fade up animation
-        if (image) {
-          gsap.from(image, {
-            scrollTrigger: {
-              trigger: card,
-              start: "top 80%",
-            },
-            y: 50,
-            opacity: 0,
-            duration: 1.2,
-            delay: 0.2, // Slight delay after card starts appearing
-            ease: "power3.out",
-          });
-        }
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const products = [
-    {
-      title: "Wristbands (2 LED)",
-      description:
-        "Our classic lightweight wristband featuring 2 high-brightness LEDs. Perfect for mass participation and creating unified crowd effects with extended battery life.",
-      image: "/products/Wristband LED 2 LED.png",
-      background: "bg-[#050816]",
-      orbA: "bg-[#4F9DFF]",
-      orbB: "bg-[#6B5BFF]",
-    },
-    {
-      title: "Wristbands (8 LED)",
-      description:
-        "The premium experience with 8 powerful LEDs for maximum brightness and color saturation. Capable of displaying complex patterns and smoother gradients directly on the wrist.",
-      image: "/products/Wristband LED 8 LED.png",
-      background: "bg-[#140313]",
-      orbA: "bg-[#FF3D6E]",
-      orbB: "bg-[#FF7A2F]",
-    },
-    {
-      title: "Stick",
-      description:
-        "Handheld LED sticks that turn every audience member into a performer. High-visibility design ideal for concerts, rallies, and choreographies.",
-      image: "/products/LED Stick.png",
-      background: "bg-[#05140A]",
-      orbA: "bg-[#A7F64A]",
-      orbB: "bg-[#00C2FF]",
-    },
-    {
-      title: "Venue",
-      description:
-        "Transform the venue itself with our integrated architectural lighting solutions. Synchronize house lights with audience wearables for total immersion.",
-      image: "/products/Venue.png", // Placeholder
-      background: "bg-[#0A0414]",
-      orbA: "bg-[#7C5CFF]",
-      orbB: "bg-[#FB3E60]",
-    },
-    {
-      title: "Emotion Detection",
-      subtitle: "Coming Soon",
-      description:
-        "Next-generation crowd monitoring and interaction technology. Sensing the energy of the crowd to trigger real-time lighting responses.",
-      image: "/products/Emotion Detection.png", // Placeholder
-      background: "bg-[#140A03]",
-      orbA: "bg-[#F96443]",
-      orbB: "bg-[#FFD84A]",
-      // comingSoon: true,
-    },
-  ];
-
   return (
-    <div
-      ref={rootRef}
-      className="relative w-full overflow-hidden bg-black text-white"
-    >
-      {/* Global Background Elements */}
-      <AnimatedBackground />
-
-      <main className="container mx-auto px-6 py-20 sm:px-12">
-        <section className="mb-16">
-          <div className="js-hero-title text-4xl text-white sm:text-5xl md:text-6xl">
-            Our Products
-          </div>
-          <div className="js-hero-desc mt-4 max-w-3xl text-base text-white/70 sm:text-lg">
-            Immerse your audience in an enchanting world, As the music pulses
-            through the air, watch as the crowd becomes a living canvas of soul.
-            <br /><br />
-            &ldquo;where every moment becomes a masterpiece&ldquo;
-          </div>
-        </section>
-
-        <div className="flex flex-col gap-24">
-          {products.map((product, index) => {
-            const isEven = index % 2 === 0;
-            const background = product.background ?? "bg-[#050816]";
-            const orbA = product.orbA ?? "bg-[#4F9DFF]";
-            const orbB = product.orbB ?? "bg-[#FF3D6E]";
-
-            return (
-              <section
-                key={product.title}
-                className={`js-product-card relative overflow-hidden rounded-3xl border border-white/10 ${background} flex flex-col gap-10 p-8 sm:p-12 lg:items-center ${
-                  isEven ? "lg:flex-row" : "lg:flex-row-reverse"
-                }`}
-              >
-                {/* Orb Background Elements */}
-                <div className="pointer-events-none absolute inset-0">
-                  <div
-                    className={`orb-soft absolute -bottom-24 -left-24 h-64 w-64 rounded-full ${orbA} opacity-40 blur-3xl`}
-                  />
-                  <div
-                    className={`orb-soft absolute -right-24 -top-24 h-64 w-64 rounded-full ${orbB} opacity-35 blur-3xl`}
-                  />
-                </div>
-
-                {/* Text Side */}
-                <div className="relative z-10 flex-1">
-                  <div className="max-w-xl">
-                    {product.comingSoon && (
-                      <span className="mb-4 inline-block rounded-full bg-white/20 px-4 py-1 text-xs font-bold uppercase tracking-widest text-white shadow-sm backdrop-blur-sm">
-                        Coming Soon
-                      </span>
-                    )}
-                    <div className="text-2xl font-bold leading-tight text-white sm:text-3xl md:text-4xl">
-                      {product.title}
-                    </div>
-                    <div className="mt-4 text-sm leading-relaxed text-white/90 sm:text-base">
-                      {product.description}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Image Side */}
-                <div className="relative z-10 flex-1">
-                  <div className="relative h-[400px] w-full overflow-hidden rounded-3xl sm:h-[400px] md:h-[400px]">
-                    {product.image.includes("placeholder") ? (
-                      <div className="js-product-image relative z-10 flex h-full w-full items-center justify-center text-white/20">
-                        <span className="text-lg font-medium">
-                          {product.subtitle === "Coming Soon"
-                            ? "Coming Soon"
-                            : product.title + " Image"}
-                        </span>
-                      </div>
-                    ) : (
-                      <Image
-                        src={product.image}
-                        alt={product.title}
-                        fill
-                        className="js-product-image object-contain p-0 transition-transform duration-700 hover:scale-105"
-                      />
-                    )}
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </main>
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      {/* Keyword-rich text for search engines */}
+      <div className="sr-only">
+        <h1>LED Wristband Systems for Concerts &amp; Live Events</h1>
+        <p>
+          Livibe LED wristbands synchronize with your concert to create an
+          immersive audience experience. Our LED wristband lineup includes the
+          2-LED wristband, 8-LED wristband, LED Stick, and LED Venue system —
+          all controlled wirelessly via infrared technology for real-time crowd
+          lighting effects.
+        </p>
+        <p>
+          Our LED wristbands are used at concerts, festivals, corporate events,
+          and live performances across Thailand and Asia. Each LED wristband
+          supports millions of colors, waving effects, symbol display, and
+          interactive audience engagement modes.
+        </p>
+      </div>
+      <ProductsClient />
+    </>
   );
 }

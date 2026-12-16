@@ -3,12 +3,39 @@
 import { useEffect, useRef } from "react";
 
 // Brand light colors fired by the transmitters.
-const COLORS = ["#46C7DE", "#A500FF", "#CE56CF", "#FF6033", "#21D285", "#776AFF"];
+const COLORS = [
+  "#46C7DE",
+  "#A500FF",
+  "#CE56CF",
+  "#FF6033",
+  "#21D285",
+  "#776AFF",
+];
 
-// Crowd floor in world units (camera looks toward +Z).
+// Stadium in world units (camera looks toward +Z, Y is up).
+// Standing floor zone in front, curved seating tiers rising behind it.
 const Z_NEAR = 1.3;
-const Z_FAR = 11;
+const FLOOR_END = 6.4;
 const X_HALF = 8;
+const TIER_Z0 = 7.4; // front edge of the first tier
+const TIER_D = 0.55; // depth of one step
+const TIER_RISE = 0.34; // height of one step
+const TIER_Y0 = 0.35; // first tier above the floor
+const TIERS = 11;
+const TIER_X = 10.5; // half width of the stand
+const BOWL = 1.4; // how far the stand curves toward the stage at its ends
+const Z_MAX = TIER_Z0 + TIERS * TIER_D - 0.3;
+
+// Distance into the stand, with the bowl curve removed.
+const standDepth = (X, Z) => Z + BOWL * Math.pow(X / TIER_X, 2);
+
+// Height of the surface (floor or tier step) at a ground position.
+function surfaceY(X, Z) {
+  const ze = standDepth(X, Z);
+  if (ze < TIER_Z0) return 0;
+  const k = Math.min(TIERS - 1, Math.floor((ze - TIER_Z0) / TIER_D));
+  return TIER_Y0 + k * TIER_RISE;
+}
 
 // Pulse timing.
 const TRAVEL = 0.55; // seconds for the IR packet to reach the crowd
@@ -49,49 +76,75 @@ export default function IRBeamCanvas({ className = "" }) {
     let camH = 0;
     let cx = 0;
     let emitters = [];
+    let washFixture = null;
     let points = [];
     let isMobile = false;
+    let standTop = 0;
 
-    const project = (X, Z) => ({
+    const project = (X, Z, Y = 0) => ({
       x: cx + (focal * X) / Z,
-      y: horizon + (focal * camH) / Z,
+      y: horizon + (focal * (camH - Y)) / Z,
     });
+    const projectSurface = (X, Z) => project(X, Z, surfaceY(X, Z));
 
+    // Screen point -> ground position on the floor or the stand steps.
     const unproject = (sx, sy) => {
-      const dy = Math.max(sy - horizon, 4);
-      const Z = (focal * camH) / dy;
-      const X = ((sx - cx) * Z) / focal;
-      return {
-        X: Math.max(-X_HALF, Math.min(X_HALF, X)),
-        Z: Math.max(Z_NEAR + 0.4, Math.min(Z_FAR - 1, Z)),
-      };
+      const clampX = (Z) =>
+        Math.max(-X_HALF, Math.min(X_HALF, ((sx - cx) * Z) / focal));
+      const screenY = (Z) => projectSurface(clampX(Z), Z).y;
+      let lo = Z_NEAR + 0.4;
+      let hi = Z_MAX;
+      if (sy >= screenY(lo)) hi = lo;
+      else if (sy <= screenY(hi)) lo = hi;
+      for (let n = 0; n < 24 && hi - lo > 0.01; n += 1) {
+        const mid = (lo + hi) / 2;
+        if (screenY(mid) > sy) lo = mid;
+        else hi = mid;
+      }
+      const Z = (lo + hi) / 2;
+      return { X: clampX(Z), Z };
+    };
+
+    const addPoint = (X, Z, Y) => {
+      const p = project(X, Z, Y);
+      if (p.x < -20 || p.x > w + 20 || p.y > h + 20 || p.y < -20) return;
+      points.push({
+        X,
+        Z,
+        sx: p.x,
+        sy: p.y,
+        r: Math.max(0.7, Math.min(3.4, (focal * 0.018) / Z)),
+        i: 0,
+        color: COLORS[0],
+        seed: Math.random() * Math.PI * 2,
+      });
     };
 
     const buildCrowd = () => {
-      const cols = isMobile ? 34 : 58;
-      const rows = isMobile ? 26 : 34;
       points = [];
+      // Standing floor: loose crowd, denser toward the back.
+      const cols = isMobile ? 34 : 58;
+      const rows = isMobile ? 16 : 20;
       for (let r = 0; r < rows; r += 1) {
-        // Rows denser in the distance, like a real crowd seen from the stage.
         const t = r / (rows - 1);
-        const Z = Z_NEAR + (Z_FAR - Z_NEAR) * Math.pow(t, 1.35);
+        const Z = Z_NEAR + (FLOOR_END - Z_NEAR) * Math.pow(t, 1.25);
         for (let c = 0; c < cols; c += 1) {
           const X =
             -X_HALF +
             (2 * X_HALF * c) / (cols - 1) +
             (Math.random() - 0.5) * ((2 * X_HALF) / cols) * 0.9;
-          const p = project(X, Z);
-          if (p.x < -20 || p.x > w + 20 || p.y > h + 20) continue;
-          points.push({
-            X,
-            Z: Z + (Math.random() - 0.5) * 0.12,
-            sx: p.x,
-            sy: p.y,
-            r: Math.max(0.7, Math.min(3.4, (focal * 0.018) / Z)),
-            i: 0,
-            color: COLORS[0],
-            seed: Math.random() * Math.PI * 2,
-          });
+          addPoint(X, Z + (Math.random() - 0.5) * 0.12, 0);
+        }
+      }
+      // Seating tiers: one orderly row of seats per step, following the bowl.
+      const seats = isMobile ? 46 : 78;
+      for (let k = 0; k < TIERS; k += 1) {
+        const ze = TIER_Z0 + (k + 0.5) * TIER_D;
+        const Y = TIER_Y0 + k * TIER_RISE + 0.12;
+        const offset = k % 2 ? 0.5 : 0;
+        for (let c = 0; c < seats; c += 1) {
+          const X = -TIER_X + (2 * TIER_X * (c + offset)) / seats;
+          addPoint(X, ze - BOWL * Math.pow(X / TIER_X, 2), Y);
         }
       }
     };
@@ -123,6 +176,12 @@ export default function IRBeamCanvas({ className = "" }) {
             { x: w * 0.44, y: trussY, label: "TX-01" },
             { x: w * 0.9, y: trussY, label: "TX-02" },
           ];
+      washFixture = {
+        x: isMobile ? w * 0.5 : w * 0.67,
+        y: trussY,
+        label: "WASH-01",
+      };
+      standTop = projectSurface(0, Z_MAX).y - 12;
       buildCrowd();
     };
 
@@ -138,6 +197,41 @@ export default function IRBeamCanvas({ className = "" }) {
     let lastHud = 0;
     let raf = 0;
     let running = false;
+
+    // Wash / par light: one wide IR broadcast over the whole crowd,
+    // alternating a solid look and a fade look.
+    let wash = null;
+    let nextWash = 3.2;
+    let washCount = 0;
+    const WASH = { solid: 2.2, fade: 2.8 };
+    const fireWash = (t) => {
+      const mode = washCount % 2 === 0 ? "solid" : "fade";
+      washCount += 1;
+      const color = COLORS[(colorIndex + 2) % COLORS.length];
+      wash = { born: t, mode, color, dur: WASH[mode] };
+      // the wash takes over: drop moving-head pulses still in flight
+      pulses = [];
+      window.dispatchEvent(
+        new CustomEvent("livibe:cue", {
+          detail: { color, mode, duration: WASH[mode] * 1000 },
+        }),
+      );
+      // let the wash read clearly: moving heads wait until it releases
+      nextAutoFire = Math.max(nextAutoFire, t + WASH[mode] * 0.85);
+      nextWash = t + 7.5;
+    };
+    const washLevel = (t) => {
+      if (!wash) return 0;
+      const u = (t - wash.born) / wash.dur;
+      if (u >= 1) {
+        wash = null;
+        return 0;
+      }
+      if (wash.mode === "fade") return Math.sin(Math.PI * u);
+      if (u < 0.06) return u / 0.06;
+      if (u < 0.65) return 1;
+      return 1 - (u - 0.65) / 0.35;
+    };
 
     const fire = (t, emitterIndex, strong = false) => {
       const color = COLORS[colorIndex % COLORS.length];
@@ -159,17 +253,37 @@ export default function IRBeamCanvas({ className = "" }) {
       ctx.beginPath();
       for (let X = -X_HALF; X <= X_HALF; X += 2) {
         const a = project(X, Z_NEAR);
-        const b = project(X, Z_FAR);
+        const b = project(X, FLOOR_END + 0.4);
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
       }
-      for (let Z = 2; Z <= Z_FAR; Z += 1.5) {
+      for (let Z = 2; Z <= FLOOR_END; Z += 1.5) {
         const a = project(-X_HALF, Z);
         const b = project(X_HALF, Z);
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
       }
       ctx.stroke();
+
+      // Stand: riser and tread edge of every step, curved like a bowl.
+      const curve = (ze, Y) => {
+        ctx.beginPath();
+        for (let s = 0; s <= 40; s += 1) {
+          const X = -TIER_X + (2 * TIER_X * s) / 40;
+          const q = project(X, ze - BOWL * Math.pow(X / TIER_X, 2), Y);
+          if (s === 0) ctx.moveTo(q.x, q.y);
+          else ctx.lineTo(q.x, q.y);
+        }
+        ctx.stroke();
+      };
+      for (let k = 0; k <= TIERS; k += 1) {
+        const ze = TIER_Z0 + k * TIER_D;
+        const below = k === 0 ? 0 : TIER_Y0 + (k - 1) * TIER_RISE;
+        const top = TIER_Y0 + Math.min(k, TIERS - 1) * TIER_RISE;
+        ctx.strokeStyle = `rgba(255,255,255,${k === 0 ? 0.11 : 0.05})`;
+        curve(ze, below);
+        if (k < TIERS) curve(ze, top);
+      }
 
       // Horizon haze
       const g = ctx.createLinearGradient(0, horizon - 60, 0, horizon + 40);
@@ -237,6 +351,66 @@ export default function IRBeamCanvas({ className = "" }) {
       ctx.fillStyle = "rgba(255,255,255,0.45)";
       ctx.font = "10px var(--next-font-mono), ui-monospace, monospace";
       ctx.fillText(em.label, em.x + 20, em.y - 14);
+    };
+
+    const drawWashCone = (level, rgb) => {
+      if (level <= 0.01) return;
+      const [r, g, b] = rgb;
+      const f = washFixture;
+      const spread = isMobile ? w * 0.75 : w * 0.45;
+      const grad = ctx.createLinearGradient(0, f.y, 0, h);
+      grad.addColorStop(0, `rgba(${r},${g},${b},${0.32 * level})`);
+      grad.addColorStop(0.35, `rgba(${r},${g},${b},${0.12 * level})`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},${0.03 * level})`);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(f.x - 9, f.y + 10);
+      ctx.lineTo(f.x + 9, f.y + 10);
+      ctx.lineTo(cx + spread, h);
+      ctx.lineTo(cx - spread, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    const drawWashFixture = (level, rgb) => {
+      const f = washFixture;
+      const [r, g, b] = rgb;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-12, -26);
+      ctx.lineTo(-12, -4);
+      ctx.moveTo(12, -26);
+      ctx.lineTo(12, -4);
+      ctx.stroke();
+      // can body, lens facing the crowd
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-15, -12, 30, 20, 5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, 9, 14, 3.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (level > 0.01) {
+        ctx.globalCompositeOperation = "lighter";
+        const glow = ctx.createRadialGradient(0, 10, 0, 0, 10, 34);
+        glow.addColorStop(0, `rgba(${r},${g},${b},${0.85 * level})`);
+        glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 10, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.restore();
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.font = "10px var(--next-font-mono), ui-monospace, monospace";
+      ctx.fillText(f.label, f.x + 22, f.y - 14);
     };
 
     const drawBeam = (em, target, t, heat, rgb) => {
@@ -318,7 +492,8 @@ export default function IRBeamCanvas({ className = "" }) {
           started = false;
           continue;
         }
-        const q = project(p.X + Math.cos(a) * R, Z);
+        const X = p.X + Math.cos(a) * R;
+        const q = projectSurface(X, Z);
         if (!started) {
           ctx.moveTo(q.x, q.y);
           started = true;
@@ -335,17 +510,20 @@ export default function IRBeamCanvas({ className = "" }) {
 
       // Aim: follow the pointer when active, otherwise sweep the crowd.
       let target;
-      if (t - pointer.last < 2.5 && pointer.y > horizon + 6) {
+      if (t - pointer.last < 2.5 && pointer.y > standTop) {
         target = unproject(pointer.x, pointer.y);
       } else {
         target = {
           X: Math.sin(t * 0.21) * 4.2,
-          Z: 4.6 + Math.sin(t * 0.33 + 1.2) * 2.4,
+          Z: 5.4 + Math.sin(t * 0.33 + 1.2) * 3.6,
         };
       }
       const k = 1 - Math.exp(-dt * 5);
       aim.X += (target.X - aim.X) * k;
       aim.Z += (target.Z - aim.Z) * k;
+
+      if (t >= nextWash) fireWash(t);
+      const wl = washLevel(t);
 
       if (t >= nextAutoFire) {
         fire(t, autoEmitter);
@@ -357,7 +535,28 @@ export default function IRBeamCanvas({ className = "" }) {
       // Light up wristbands hit by expanding rings.
       const decay = Math.exp(-dt * 1.9);
       for (const pt of points) pt.i *= decay;
-      pulses = pulses.filter((p) => t - p.born < TRAVEL + RING_MAX / RING_SPEED);
+      if (wl > 0) {
+        // the wash reaches every wristband at once
+        const v = wl * 0.85;
+        for (const pt of points) {
+          if (v >= pt.i) {
+            pt.i = v;
+            pt.color = wash.color;
+          }
+        }
+      }
+      pulses = pulses.filter(
+        (p) => t - p.born < TRAVEL + RING_MAX / RING_SPEED,
+      );
+      // Tell the page when a cue reaches the crowd (hero wristband reacts).
+      for (const p of pulses) {
+        if (!p.landed && t - p.born >= TRAVEL) {
+          p.landed = true;
+          window.dispatchEvent(
+            new CustomEvent("livibe:cue", { detail: { color: p.color } }),
+          );
+        }
+      }
       for (const p of pulses) {
         const age = t - p.born - TRAVEL;
         if (age < 0) continue;
@@ -413,9 +612,12 @@ export default function IRBeamCanvas({ className = "" }) {
         drawRing(p, R, Math.max(0, 0.55 * (1 - R / RING_MAX)));
       }
 
-      // Beams, packets, emitters
+      // Wash, beams, packets, emitters
       drawTruss();
-      const aimScreen = project(aim.X, aim.Z);
+      const washRgb = RGB[wash ? wash.color : COLORS[0]];
+      drawWashCone(wl, washRgb);
+      drawWashFixture(wl, washRgb);
+      const aimScreen = projectSurface(aim.X, aim.Z);
       emitters.forEach((em, idx) => {
         let heat = 0;
         let color = COLORS[colorIndex % COLORS.length];
@@ -432,7 +634,7 @@ export default function IRBeamCanvas({ className = "" }) {
       for (const p of pulses) {
         const u = (t - p.born) / TRAVEL;
         if (u >= 0 && u <= 1) {
-          drawPacket(emitters[p.e], project(p.X, p.Z), u, RGB[p.color]);
+          drawPacket(emitters[p.e], projectSurface(p.X, p.Z), u, RGB[p.color]);
         }
       }
       emitters.forEach((em, idx) => {
@@ -465,7 +667,8 @@ export default function IRBeamCanvas({ className = "" }) {
         if (hudNodesRef.current)
           hudNodesRef.current.textContent = `${String(lit).padStart(4, "0")} / ${points.length}`;
         if (hudPulseRef.current)
-          hudPulseRef.current.textContent = pulses[pulses.length - 1]?.color ?? "—";
+          hudPulseRef.current.textContent =
+            pulses[pulses.length - 1]?.color ?? "—";
       }
     };
 
@@ -553,7 +756,7 @@ export default function IRBeamCanvas({ className = "" }) {
       <canvas ref={canvasRef} className="block h-full w-full" />
 
       {/* HUD */}
-      <div className="pointer-events-none absolute bottom-6 right-6 hidden flex-col items-end gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45 md:flex">
+      <div className="pointer-events-none absolute right-6 bottom-6 hidden flex-col items-end gap-1 font-mono text-[10px] tracking-[0.18em] text-white/45 uppercase md:flex">
         <span>IR link · simulated</span>
         <span>
           Aim <span ref={hudAimRef} className="text-white/80" />

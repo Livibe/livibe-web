@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import EffectStudio from "@/components/effects/EffectStudio";
+import EffectStudio, { SHOW_INDEX } from "@/components/effects/EffectStudio";
 import { CtaBand, Eyebrow, Mono, PageHero, reveal, stagger } from "@/components/ui";
 import { useCopy } from "@/i18n";
 import { UpcomingBadge } from "@/components/home/EffectViewer";
@@ -39,6 +39,12 @@ const EFFECTS = [
       "Smooth transitions and gentle fades that add emotional depth to slower songs or intimate moments.",
   },
   {
+    title: "Twinkle",
+    color: "#FFFFFF",
+    description:
+      "Random sparkle: each wristband switches on and off at random, with a set probability of how much of the crowd is lit at any moment.",
+  },
+  {
     title: "Interactive",
     upcoming: true,
     color: "#A500FF",
@@ -58,34 +64,37 @@ const COPY = {
     upcoming: "Upcoming",
     cta: ["Have a look in mind?", "We'll program it."],
     studio: ["Try it live.", "Every effect, simulated in real time."],
-    library: ["Effect library", "Six looks, cued from the console."],
+    library: ["Effect library", "Seven looks, cued from the console."],
     tryIt: "Try in simulator",
+    show: "Live show",
   },
   th: {
     title: "กำหนดแสงได้ทุกช่วงเวลา",
     muted: "และควบคุมได้แบบสด",
     text: "แพตเทิร์นแสง คลื่นแสง และการเปลี่ยนแสงที่ออกแบบมาเพื่อการแสดงสด โดยสร้างผ่าน Livibe Console และส่งไปยังริสแบนด์ทุกชิ้นภายในสถานที่จัดงาน",
-    names: ["การเปลี่ยนสี", "คลื่นแสง", "สัญลักษณ์", "การแบ่งกลุ่ม", "การเฟดแสง", "การโต้ตอบ"],
+    names: ["การเปลี่ยนสี", "คลื่นแสง", "สัญลักษณ์", "การแบ่งกลุ่ม", "การเฟดแสง", "สุ่มกะพริบ", "การโต้ตอบ"],
     texts: [
       "แสดงผลได้ครบ 16 ล้านสี โดยแสงสามารถเปลี่ยนตามจังหวะเพลง กะพริบเป็นจังหวะคล้ายการเต้นของหัวใจ หรือแสดงสีเดียวพร้อมกันทั้งงานเพื่อสร้างความเป็นหนึ่งเดียวของผู้ชม",
       "สร้างคลื่นแสงที่เคลื่อนผ่านพื้นที่ผู้ชม โดยกำหนดทิศทาง ความเร็ว และสีได้ ทำให้ผู้ชมทั้งงานเคลื่อนไหวไปพร้อมกันเหมือนผืนแสงเดียว",
       "แสดงโลโก้ ตัวอักษร หรือสัญลักษณ์ที่กำหนดเองบนพื้นที่ผู้ชม เหมาะสำหรับกิจกรรมทางการตลาดของแบรนด์หรือสัญลักษณ์ประจำตัวศิลปิน",
       "แบ่งผู้ชมออกเป็นกลุ่ม เพื่อสร้างกิจกรรมแข่งขันระหว่างทีม กำหนดแสงแยกตามโซนที่นั่ง หรือสร้างเอฟเฟกต์หลายโซนที่ซับซ้อน",
       "การเปลี่ยนแสงและการเฟดอย่างนุ่มนวล ช่วยเพิ่มมิติทางอารมณ์ให้กับเพลงช้าและช่วงเวลาที่ต้องการความละเอียดอ่อน",
+      "แสงกะพริบแบบสุ่ม ริสแบนด์แต่ละชิ้นจะเปิดหรือปิดแบบสุ่ม โดยกำหนดสัดส่วนของผู้ชมที่ติดไฟในแต่ละช่วงเวลาได้",
       "สร้างการมีส่วนร่วมของผู้ชมผ่านโหมดโต้ตอบ ที่การเคลื่อนไหวหรือเสียงของผู้ชมเป็นตัวกำหนดการเปลี่ยนแปลงของแสง",
     ],
     video: "เอฟเฟกต์ในการแสดงจริง",
     upcoming: "เร็ว ๆ นี้",
     cta: ["มีแนวคิดสำหรับงานของท่านแล้วหรือไม่", "ให้เราช่วยออกแบบแสง"],
     studio: ["ทดลองใช้งานได้ทันที", "จำลองทุกเอฟเฟกต์แบบเรียลไทม์"],
-    library: ["เอฟเฟกต์ทั้งหมด", "หกรูปแบบ ควบคุมได้จากคอนโซล"],
+    library: ["เอฟเฟกต์ทั้งหมด", "เจ็ดรูปแบบ ควบคุมได้จากคอนโซล"],
     tryIt: "ทดลองในตัวจำลอง",
+    show: "โชว์จำลอง",
   },
 };
 
 export default function EffectsClient() {
   const t = useCopy(COPY);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(SHOW_INDEX);
   const studioRef = useRef(null);
 
   const select = (i) => {
@@ -113,6 +122,24 @@ export default function EffectsClient() {
         </div>
 
         <div className="mb-4 flex gap-1 overflow-x-auto border-b border-white/10" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={active === SHOW_INDEX}
+            onClick={() => setActive(SHOW_INDEX)}
+            className={`relative flex shrink-0 items-center gap-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+              active === SHOW_INDEX ? "text-white" : "text-white/45 hover:text-white/80"
+            }`}
+          >
+            <span className="size-1.5 animate-pulse rounded-full bg-brand-cyan" />
+            {t.show}
+            {active === SHOW_INDEX && (
+              <motion.span
+                layoutId="fx-tab"
+                className="absolute inset-x-0 -bottom-px h-px bg-brand-cyan shadow-[0_0_10px_#46C7DE]"
+              />
+            )}
+          </button>
           {EFFECTS.map((e, i) => (
             <button
               key={e.title}

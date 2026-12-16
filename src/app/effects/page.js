@@ -4,7 +4,7 @@ import EffectsClient from "@/components/EffectsClient";
 export const metadata = pageMetadata({
   title: "Effects – Synchronized LED Concert Lighting Effects",
   description:
-    "Six signature LED wristband effects for live shows: colouring, waving, symbols, grouping and fading, plus interactive modes coming soon. Programmed on the Livibe Console and cued live.",
+    "Seven signature LED wristband effects for live shows: colouring, waving, symbols, grouping, fading and random twinkle, plus interactive modes coming soon. Programmed on the Livibe Console and cued live.",
   path: "/effects",
   keywords: [
     "concert lighting effects",

@@ -9,6 +9,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Eyebrow, reveal, stagger } from "@/components/ui";
+import Wristband3D from "@/components/home/Wristband3D";
 import { useCopy } from "@/i18n";
 
 const STEPS = [
@@ -34,6 +35,12 @@ const STEPS = [
     color: "#46C7DE",
   },
 ];
+
+// 0..1 position of v between a and b (clamped).
+const ramp = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+
+// Scroll progress where each step starts.
+const STEP_AT = [0, 0.22, 0.44];
 
 const COPY = {
   en: {
@@ -134,7 +141,7 @@ function CrowdPlane() {
       </div>
       <div className="bg-brand-cyan/30 absolute top-1/2 left-1/2 size-40 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
       <Image
-        src="/products/Wristband LED 2 LED.png"
+        src="/products/Wristband LED 8 LED.png"
         alt="Livibe LED wristband"
         fill
         sizes="420px"
@@ -166,19 +173,33 @@ export default function SystemLayers() {
   const sectionRef = useRef(null);
   const [active, setActive] = useState(0);
 
-  // The section is pinned (sticky) while the page scrolls through it:
-  // each third of the scroll distance activates the next step, then the
+  // The section is pinned (sticky) while the page scrolls through it.
+  // Steps 1 and 2 take a quarter of the scroll each; step 3 takes the rest,
+  // during which the wristband splits open to show what is inside. Then the
   // page continues to the following section.
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    setActive(
-      Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length))),
-    );
+    setActive(v < STEP_AT[1] ? 0 : v < STEP_AT[2] ? 1 : 2);
   });
-  const fill = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  // Function transforms on purpose: framer-motion would otherwise hand the
+  // opacity to the browser's ScrollTimeline, which mis-measures this sticky
+  // section.
+  const stackOpacity = useTransform(
+    scrollYProgress,
+    (v) => 1 - ramp(v, 0.5, 0.6),
+  );
+  const stackScale = useTransform(
+    scrollYProgress,
+    (v) => 1 - 0.1 * ramp(v, 0.5, 0.6),
+  );
+  const explodeOpacity = useTransform(scrollYProgress, (v) =>
+    ramp(v, 0.52, 0.62),
+  );
+  const explode = useTransform(scrollYProgress, (v) => ramp(v, 0.62, 0.9));
+  const fill = useTransform(scrollYProgress, (v) => `${(v * 100).toFixed(2)}%`);
 
   const { scrollYProgress: enter } = useScroll({
     target: sectionRef,
@@ -196,13 +217,13 @@ export default function SystemLayers() {
     const top = el.getBoundingClientRect().top + window.scrollY;
     const run = el.offsetHeight - window.innerHeight;
     window.scrollTo({
-      top: top + run * ((i + 0.5) / STEPS.length),
+      top: top + run * (STEP_AT[i] + 0.1),
       behavior: "smooth",
     });
   };
 
   return (
-    <section ref={sectionRef} id="system" className="relative h-[300svh]">
+    <section ref={sectionRef} id="system" className="relative h-[420svh]">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-16">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-6 sm:gap-12 lg:grid-cols-12">
           <motion.div
@@ -284,31 +305,43 @@ export default function SystemLayers() {
           </motion.div>
 
           {/* 3D layer stack */}
-          <div className="relative h-[260px] [perspective:1800px] sm:h-[520px] lg:col-span-7">
-            <div className="absolute inset-0 grid [transform:rotateX(16deg)_rotateY(-42deg)] place-items-center [transform-style:preserve-3d] max-sm:scale-[0.58]">
-              {PLANES.map((p, i) => {
-                const on = i === active;
-                return (
-                  <motion.div
-                    key={p.title}
-                    style={{ z: zs[i] }}
-                    className="absolute"
-                  >
-                    <div
-                      className={`relative h-[300px] w-[400px] overflow-hidden rounded-3xl border bg-black/70 backdrop-blur-[2px] transition-all duration-700 ${on ? "border-white/70 opacity-100" : "border-white/20 opacity-45"}`}
-                      style={{
-                        boxShadow: on
-                          ? `0 0 60px -10px ${STEPS[i].color}`
-                          : "none",
-                      }}
+          <div className="relative h-[300px] sm:h-[520px] lg:col-span-7">
+            {/* Step 3, scrolled further: the wristband splits open */}
+            <motion.div
+              className="pointer-events-none absolute inset-0"
+              style={{ opacity: explodeOpacity }}
+            >
+              <Wristband3D progress={explode} visible={explodeOpacity} />
+            </motion.div>
+            <motion.div
+              className="absolute inset-0 [perspective:1800px]"
+              style={{ opacity: stackOpacity, scale: stackScale }}
+            >
+              <div className="absolute inset-0 grid [transform:rotateX(16deg)_rotateY(-42deg)] place-items-center [transform-style:preserve-3d] max-sm:scale-[0.58]">
+                {PLANES.map((p, i) => {
+                  const on = i === active;
+                  return (
+                    <motion.div
+                      key={p.title}
+                      style={{ z: zs[i] }}
+                      className="absolute"
                     >
-                      {p.body}
-                      <PlaneLabel index={i} title={p.title} />
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
+                      <div
+                        className={`relative h-[300px] w-[400px] overflow-hidden rounded-3xl border bg-black/70 backdrop-blur-[2px] transition-all duration-700 ${on ? "border-white/70 opacity-100" : "border-white/20 opacity-45"}`}
+                        style={{
+                          boxShadow: on
+                            ? `0 0 60px -10px ${STEPS[i].color}`
+                            : "none",
+                        }}
+                      >
+                        {p.body}
+                        <PlaneLabel index={i} title={p.title} />
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>

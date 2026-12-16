@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import EffectSimulator from "@/components/effects/EffectSimulator";
+import EffectSimulator, { SHOW } from "@/components/effects/EffectSimulator";
 import { Frame } from "@/components/ui";
 import { useCopy } from "@/i18n";
 
-export const EFFECT_IDS = ["Colouring", "Waving", "Symbol", "Grouping", "Fading", "Interactive"];
+// "Show" is appended so the six effects keep their indexes.
+export const EFFECT_IDS = ["Colouring", "Waving", "Symbol", "Grouping", "Fading", "Twinkle", "Interactive", "Show"];
+export const SHOW_INDEX = EFFECT_IDS.indexOf("Show");
 export const UPCOMING = new Set(["Interactive"]);
 
 const SWATCHES = ["#46C7DE", "#776AFF", "#A500FF", "#CE56CF", "#FF6033", "#21D285", "#FFFFFF", "rainbow"];
@@ -29,6 +31,21 @@ const COPY = {
     hintInteractive: "Move across the crowd to light it up",
     hint: "Change the settings. The IR transmitters fire a new cue.",
     rainbow: "Rainbow",
+    prob: "Lit",
+    show: "Live show",
+    showHint: "One concert scene · every effect, cued like a song",
+    setlist: "Cue list",
+    cues: {
+      intro: "Intro · Fading",
+      verse: "Verse · Colouring",
+      build: "Build-up · Waving",
+      drop: "Drop · Grouping + strobe",
+      chorus: "Chorus · Wave from stage",
+      bridge: "Bridge · Twinkle",
+      logo: "Logo · Symbol",
+      ballad: "Ballad · Heart",
+      finale: "Finale · Rainbow",
+    },
   },
   th: {
     sim: "ตัวจำลองแบบเรียลไทม์",
@@ -48,6 +65,21 @@ const COPY = {
     hintInteractive: "เลื่อนเมาส์หรือนิ้วผ่านพื้นที่ผู้ชมเพื่อดูการตอบสนองของแสง",
     hint: "เมื่อปรับการตั้งค่า ตัวส่งสัญญาณ IR จะส่งคิวใหม่ทันที",
     rainbow: "สีรุ้ง",
+    prob: "สัดส่วนที่ติด",
+    show: "โชว์จำลอง",
+    showHint: "ฉากคอนเสิร์ตเดียว รวมทุกเอฟเฟกต์ เรียงคิวตามเพลง",
+    setlist: "ลำดับคิว",
+    cues: {
+      intro: "อินโทร · เฟดแสง",
+      verse: "ท่อนร้อง · เปลี่ยนสี",
+      build: "ช่วงเร่งอารมณ์ · คลื่นแสง",
+      drop: "ช่วงดรอป · แบ่งกลุ่ม + สโตรบ",
+      chorus: "ท่อนฮุก · คลื่นจากเวที",
+      bridge: "ท่อนสะพาน · สุ่มกะพริบ",
+      logo: "โลโก้ · สัญลักษณ์",
+      ballad: "เพลงช้า · หัวใจ",
+      finale: "ฟินาเล่ · สีรุ้ง",
+    },
   },
 };
 
@@ -61,18 +93,30 @@ export default function EffectStudio({ active, compact = false, aspect = "aspect
   const [symbol, setSymbol] = useState("heart");
   const [text, setText] = useState("LIVIBE");
   const [groups, setGroups] = useState(3);
+  const [prob, setProb] = useState(0.5);
   const [stats, setStats] = useState({ nodes: 0 });
+  const [cue, setCue] = useState(0);
+  const isShow = effect === "Show";
+  const label = isShow ? t.show : effect;
 
-  const params = { color, speed, direction, symbol, text, groups };
+  const params = { color, speed, direction, symbol, text, groups, prob };
 
   return (
     <div>
       <Frame className="p-2">
         <div className={`relative ${aspect} overflow-hidden bg-black`}>
-          <EffectSimulator effect={effect} params={params} onStats={setStats} />
+          <EffectSimulator effect={effect} params={params} onStats={setStats} onShowCue={setCue} />
           <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/80">
             <span className="size-1.5 animate-pulse rounded-full bg-brand-green" />
-            {t.sim} · FX-{String(active + 1).padStart(2, "0")} {effect}
+            {isShow ? (
+              <>
+                {t.sim} · {t.show} · <span className="text-white">{t.cues[SHOW[cue].id]}</span>
+              </>
+            ) : (
+              <>
+                {t.sim} · FX-{String(active + 1).padStart(2, "0")} {label}
+              </>
+            )}
           </div>
           {UPCOMING.has(effect) && (
             <div className="pointer-events-none absolute right-4 top-4 border border-brand-orange/40 bg-brand-orange/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-brand-orange">
@@ -80,7 +124,7 @@ export default function EffectStudio({ active, compact = false, aspect = "aspect
             </div>
           )}
           <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
-            <span>{UPCOMING.has(effect) ? t.hintInteractive : t.hint}</span>
+            <span>{isShow ? t.showHint : UPCOMING.has(effect) ? t.hintInteractive : t.hint}</span>
             <span className="hidden sm:inline">
               {stats.nodes.toLocaleString()} {t.nodes} · {t.simulated}
             </span>
@@ -88,7 +132,11 @@ export default function EffectStudio({ active, compact = false, aspect = "aspect
         </div>
       </Frame>
 
-      <div className={`mt-4 flex flex-wrap items-center gap-x-8 gap-y-4 ${compact ? "text-sm" : ""}`}>
+      {isShow && <CueList cue={cue} label={t.setlist} names={t.cues} />}
+
+      <div
+        className={`mt-4 flex flex-wrap items-center gap-x-8 gap-y-4 ${compact ? "text-sm" : ""} ${isShow ? "hidden" : ""}`}
+      >
         <Control label={t.color}>
           <div className="flex flex-wrap gap-1.5">
             {SWATCHES.map((c) => (
@@ -159,6 +207,20 @@ export default function EffectStudio({ active, compact = false, aspect = "aspect
           </Control>
         )}
 
+        {effect === "Twinkle" && (
+          <Control label={t.prob}>
+            <Segmented
+              value={prob}
+              onChange={setProb}
+              options={[
+                [0.2, "20%"],
+                [0.5, "50%"],
+                [0.8, "80%"],
+              ]}
+            />
+          </Control>
+        )}
+
         {effect === "Grouping" && (
           <Control label={t.groups}>
             <Segmented
@@ -173,6 +235,35 @@ export default function EffectStudio({ active, compact = false, aspect = "aspect
           </Control>
         )}
       </div>
+    </div>
+  );
+}
+
+// The show's cues; the current one is highlighted with a progress bar that
+// runs for the cue's duration.
+function CueList({ cue, label, names }) {
+  return (
+    <div className="mt-4">
+      <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">{label}</div>
+      <ol className="grid grid-cols-2 gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
+        {SHOW.map((c, i) => (
+          <li key={c.id} className="relative bg-black px-3 py-2.5">
+            <div
+              className={`font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${i === cue ? "text-white" : "text-white/35"}`}
+            >
+              <span className="text-white/30">{String(i + 1).padStart(2, "0")} </span>
+              {names[c.id]}
+            </div>
+            {i === cue && (
+              <span
+                key={`${c.id}-${cue}`}
+                className="absolute inset-x-0 bottom-0 h-px origin-left bg-brand-cyan shadow-[0_0_8px_#46C7DE]"
+                style={{ animation: `cue-progress ${c.dur}s linear forwards` }}
+              />
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

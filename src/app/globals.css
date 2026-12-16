@@ -21,6 +21,7 @@
   --animate-marquee: marquee 40s linear infinite;
   --animate-signal: signal 1.6s linear infinite;
   --animate-crowd: crowd 2.4s ease-in-out infinite;
+  --animate-led: led 4.8s linear infinite;
 
   @keyframes marquee {
     to {
@@ -43,12 +44,42 @@
       transform: scale(1.15);
     }
   }
+  /* Wristband LED colour cycle (uses currentColor for fill and glow) */
+  @keyframes led {
+    0%,
+    100% {
+      color: #46c7de;
+    }
+    20% {
+      color: #776aff;
+    }
+    40% {
+      color: #a500ff;
+    }
+    60% {
+      color: #ce56cf;
+    }
+    80% {
+      color: #21d285;
+    }
+  }
+}
+
+/* Live show cue progress bar (used from an inline style) */
+@keyframes cue-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-signal,
-  .animate-crowd {
+  .animate-crowd,
+  .animate-led {
     animation: none;
   }
 }

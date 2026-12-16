@@ -4,7 +4,7 @@ Company website for [livibe.co](https://www.livibe.co). Built with Next.js 16 (A
 
 ## Requirements
 
-- Node.js 22 (`nvm use` reads `.nvmrc`)
+- Node.js 26 LTS (`nvm use` reads `.nvmrc`)
 - Yarn 1 (`packageManager` in `package.json`)
 
 ## Commands

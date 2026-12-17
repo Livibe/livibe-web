@@ -44,11 +44,13 @@ const ramp = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 // Scroll progress where each step starts.
 const STEP_AT = [0, 0.22, 0.44];
 
-// Fast-scroll hold: if the visitor passes the split-open stretch
-// (progress 0.6 to 0.92) in less than MIN_SEEN ms, the page goes back to
-// HOLD_AT, pauses, and the wristband opens by itself.
-const MIN_SEEN = 900;
-const HOLD_AT = 0.62;
+// Split-open: once step 3 reaches OPEN_AT the wristband finishes opening by
+// itself (scrolling can only open it further, never close it). Anyone who
+// reaches HOLD_AT, the end of the pinned view, before it has finished opening
+// is paused right there until it has.
+const OPEN_AT = 0.6;
+const HOLD_AT = 0.95;
+const OPEN_SECONDS = 1.4;
 
 const COPY = {
   en: {
@@ -206,33 +208,24 @@ export default function SystemLayers() {
   const explodeOpacity = useTransform(scrollYProgress, (v) =>
     ramp(v, 0.52, 0.62),
   );
-  // Split-open amount: driven by scroll, or played by itself (`auto`) when
-  // the visitor scrolls in too fast to see it.
+  // Split-open amount: the larger of the scroll position and `auto`, which
+  // plays the opening by itself once step 3 is reached.
   const auto = useMotionValue(0);
   const explode = useTransform([scrollYProgress, auto], ([v, a]) =>
     Math.max(ramp(v, 0.62, 0.9), a),
   );
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const stop = (e) => e.preventDefault();
     const stopKeys = (e) => {
-      if (
-        [
-          " ",
-          "PageDown",
-          "PageUp",
-          "ArrowDown",
-          "ArrowUp",
-          "Home",
-          "End",
-        ].includes(e.key)
-      )
+      if ([" ", "PageDown", "ArrowDown", "End"].includes(e.key))
         e.preventDefault();
     };
     let lastY = window.scrollY;
-    let enteredAt = null;
-    let shown = false;
+    let started = false;
     let locked = false;
     let holdY = 0;
     let timer = 0;
@@ -240,6 +233,7 @@ export default function SystemLayers() {
 
     const unlock = () => {
       locked = false;
+      window.clearTimeout(timer);
       window.removeEventListener("wheel", stop);
       window.removeEventListener("touchmove", stop);
       window.removeEventListener("keydown", stopKeys);
@@ -248,57 +242,65 @@ export default function SystemLayers() {
     const onScroll = () => {
       const el = sectionRef.current;
       if (!el) return;
+      const y = window.scrollY;
       if (locked) {
         // momentum that slips through (e.g. iOS) stays at the hold point
-        if (Math.abs(window.scrollY - holdY) > 2)
-          window.scrollTo({ top: holdY, behavior: "instant" });
+        if (y > holdY + 2) window.scrollTo({ top: holdY, behavior: "instant" });
+        lastY = window.scrollY;
         return;
       }
-      const y = window.scrollY;
       const dy = y - lastY;
       lastY = y;
       const top = el.getBoundingClientRect().top + y;
       const run = el.offsetHeight - window.innerHeight;
       if (run <= 0) return;
       const v = (y - top) / run;
+
       if (v < 0.5) {
-        // back on the stack: let it play again on the next pass down
-        shown = false;
-        enteredAt = null;
+        // back on the layer stack: close it for the next pass down
+        started = false;
         anim?.stop();
         auto.set(0);
         return;
       }
-      if (shown || dy <= 0) return;
-      const now = performance.now();
-      if (v >= 0.6 && enteredAt === null) enteredAt = now;
-      if (v < 0.92) return;
-      // reached the end of the stretch: did they have time to see it open?
-      const seen = enteredAt !== null && now - enteredAt >= MIN_SEEN;
-      shown = true;
-      // big jumps (anchor links, End key) and slow scrolling are left alone
-      if (seen || dy > window.innerHeight * 1.5 || v > 1.6) return;
+      if (!started && v >= OPEN_AT) {
+        started = true;
+        // carry on from wherever the scroll already has it
+        const from = Math.max(ramp(v, 0.62, 0.9), auto.get());
+        auto.set(from);
+        anim = animate(auto, 1, {
+          duration: reduce ? 0 : 0.2 + OPEN_SECONDS * (1 - from),
+          ease: [0.4, 0, 0.2, 1],
+          onComplete: unlock,
+        });
+      }
 
-      // Too fast: go back into the pinned stretch, hold, and play it.
+      // Reached the end of the pinned view before it finished opening: pause
+      // here (no jump back, the view is pinned) until it has.
+      if (
+        reduce ||
+        auto.get() >= 1 ||
+        dy <= 0 ||
+        v < HOLD_AT ||
+        v > 1.6 ||
+        dy > window.innerHeight * 1.5
+      )
+        return;
       locked = true;
-      window.scrollTo({ top: top + run * HOLD_AT, behavior: "instant" });
+      holdY = Math.min(y, top + run * HOLD_AT);
+      if (y > holdY) window.scrollTo({ top: holdY, behavior: "instant" });
       lastY = window.scrollY;
-      // Scrolling is blocked with events, not overflow: changing overflow
-      // would un-pin the sticky view (the body has overflow-x: hidden).
-      holdY = window.scrollY;
+      // Blocked with events, not overflow: changing overflow would un-pin the
+      // sticky view (the body has overflow-x: hidden).
       window.addEventListener("wheel", stop, { passive: false });
       window.addEventListener("touchmove", stop, { passive: false });
       window.addEventListener("keydown", stopKeys);
-      anim?.stop();
-      auto.set(0);
-      anim = animate(auto, 1, { duration: 1.6, ease: [0.4, 0, 0.2, 1] });
-      timer = window.setTimeout(unlock, 1900);
+      timer = window.setTimeout(unlock, (OPEN_SECONDS + 0.5) * 1000);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
       anim?.stop();
       unlock();
     };
